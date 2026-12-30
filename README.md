@@ -17,7 +17,7 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
 - **Change the light:** day, dusk or night.
-- **Go old school:** see the same tank drawn in glowing punctuation marks. Day, dusk and night become blue, amber and green screens.
+- **Go old school:** see the same tank drawn in glowing punctuation marks. Day, dusk and night become blue, amber and green screens, and the sounds turn into an old game console's.
 - **Turn on sound:** open **Sound** and mix the pump hum, bubbles, trickling water, splashes, bonks, feeding, gravel, night crickets and rain. Several borders have sounds of their own, with one switch for all of them.
 - **Full screen:** the controls fade away when you stop moving the pointer.
 

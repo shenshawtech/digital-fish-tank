@@ -148,6 +148,7 @@
     classic = v;
     document.body.classList.toggle('old-school', v);
     document.getElementById('classic').setAttribute('aria-pressed', v);
+    Tank.sound.retro(v);
     panels.saved({ classic });
   };
   on('classic', () => setClassic(!classic));
