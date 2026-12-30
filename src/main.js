@@ -67,7 +67,7 @@
   };
   let maxRatio = Math.min(window.devicePixelRatio || 1, 2), ratio = maxRatio;
   const resize = () => {
-    const w = window.innerWidth, h = window.innerHeight;
+    const { w, h } = Tank.opening();
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -86,7 +86,8 @@
   // --- input ----------------------------------------------------------------------
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), glance = { x: 0, y: 0 };
   const toWorld = (e, z, out) => {
-    ndc.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
+    const o = Tank.opening();
+    ndc.set(((e.clientX - o.x) / o.w) * 2 - 1, 1 - ((e.clientY - o.y) / o.h) * 2);
     ray.setFromCamera(ndc, camera);
     return out.copy(ray.ray.origin).addScaledVector(ray.ray.direction, (z - ray.ray.origin.z) / ray.ray.direction.z);
   };
@@ -120,10 +121,12 @@
   const panels = Tank.buildPanels({ life, decor });
   const setMode = (m) => {
     mode = m;
+    document.body.dataset.light = m; // dims the border too
     document.getElementById('light').textContent = { day: 'Day', dusk: 'Dusk', night: 'Night' }[m];
     panels.saved({ mode });
   };
-  on('feed', () => feedAt((Math.random() - 0.5) * view.halfWidth(0)));
+  const feedSomewhere = () => feedAt((Math.random() - 0.5) * view.halfWidth(0));
+  on('feed', feedSomewhere);
   on('light', () => setMode({ day: 'dusk', dusk: 'night', night: 'day' }[mode]));
   setMode(MODES[panels.state.mode] ? panels.state.mode : 'day');
   applyMode(1);
@@ -136,6 +139,10 @@
   };
   on('classic', () => setClassic(!classic));
   setClassic(panels.state.classic === true);
+  // The channel knob on the old TV goes through day, dusk, night and old school.
+  Tank.buildAntics({ feed: feedSomewhere, busy: panels.isOpen, nextChannel() {
+    if (classic) { setClassic(false); setMode('day'); } else if (mode === 'night') setClassic(true); else setMode(mode === 'day' ? 'dusk' : 'night');
+  } });
   let sound = false;
   on('sound', (e) => { sound = !sound; Tank.setSound(sound); e.currentTarget.setAttribute('aria-pressed', sound); });
   const full = document.getElementById('full');

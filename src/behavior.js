@@ -102,6 +102,22 @@
       } else { f.mood = 'cruise'; f.moodLeft = 10 + Math.random() * 14; }
     };
 
+    // In the washing machine, fish go round and round the middle of the tank.
+    const MIDDLE = 4.9, rolled = new THREE.Quaternion(), FRONT = V(0, 0, 1);
+    const tumble = (f, dt) => {
+      const spin = Tank.spin || 0;
+      f.tumble = lerp(f.tumble || 0, spin ? 1 : 0, 1 - Math.exp(-dt * (spin ? 1.6 : 1.1)));
+      f.whirl = lerp(f.whirl || 0, spin, 1 - Math.exp(-dt * 0.9)); // speeds up and slows down like a drum
+      if (!spin && f.tumble < 0.01) { f.tumble = 0; return; }
+      const wide = Math.min(view.halfWidth(0) * 0.8, 3.1), k = 1 - Math.exp(-dt * 1.2);
+      const far = Math.hypot(f.pos.x, f.pos.y - MIDDLE), r = lerp(far, clamp(far, 1.1, wide), spin ? k : 0);
+      const a = Math.atan2(f.pos.y - MIDDLE, f.pos.x) - f.whirl * (0.85 + (f.id % 5) * 0.07) * dt;
+      f.pos.x = Math.cos(a) * r; f.pos.y = MIDDLE + Math.sin(a) * r;
+      if (spin) f.pos.z = lerp(f.pos.z, 0.8 + (f.id % 4) * 0.5, k);
+      f.roll = a - Math.PI / 2; // nose first, clockwise
+      if (spin) { f.yaw = Math.cos(f.roll) < 0 ? Math.PI : 0; f.turn = 0; } // so they swim off the way they were going
+    };
+
     const updateFish = (f, dt, t, calm) => {
       const len = f.size;
       f.hunger = Math.min(1, f.hunger + dt / 150);
@@ -205,8 +221,9 @@
       const target = pace * (eager ? 1 : 0.7 + 0.6 * f.burst) * (1 - 0.45 * clamp(Math.abs(diff) / 2, 0, 1)) * calm;
       f.speed = lerp(f.speed, target, 1 - Math.exp(-dt * (target > f.speed ? 2.4 : 0.9)));
       f.fwd.set(Math.cos(f.yaw) * Math.cos(f.pitch), Math.sin(f.pitch), -Math.sin(f.yaw) * Math.cos(f.pitch));
-      f.pos.addScaledVector(f.fwd, f.speed * dt);
-      f.pos.y += want.y * 0.12 * dt; // small lift from the fins
+      f.pos.addScaledVector(f.fwd, f.speed * dt * (1 - (f.tumble || 0)));
+      tumble(f, dt);
+      f.pos.y += want.y * 0.12 * dt * (1 - f.tumble); // small lift from the fins
       f.pos.y = clamp(f.pos.y, groundY(f.pos.x, f.pos.z) + len * (f.bottom ? 0.09 : 0.13), Tank.SURFACE - len * 0.1);
 
       // Body language.
@@ -222,6 +239,7 @@
       f.group.position.copy(f.pos);
       f.group.position.y += Math.sin(t * 0.9 + f.id) * 0.03;
       f.group.rotation.set(-f.turn * 0.1, f.yaw, f.pitch);
+      if (f.tumble) f.group.quaternion.slerp(rolled.setFromAxisAngle(FRONT, f.roll), f.tumble);
     };
     return {
       fish, flakes, feed, count, setCount,

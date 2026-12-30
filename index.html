@@ -11,6 +11,13 @@
 <canvas id="tank" role="img" aria-label="Fish swimming in a planted fish tank"></canvas>
 <canvas id="old" aria-hidden="true"></canvas>
 <div id="glass"></div>
+<div id="border" aria-hidden="true"><canvas id="frame"></canvas><div id="fixtures"></div></div>
+<div id="spots" role="group" aria-label="Things on the border"></div>
+<div id="popup" role="alertdialog" aria-labelledby="popup-title" aria-describedby="popup-text" hidden>
+  <div class="title"><span id="popup-title">FISH.EXE</span><button id="popup-close" aria-label="Close">&times;</button></div>
+  <p><span class="icon" aria-hidden="true">!</span><span id="popup-text"></span></p>
+  <button id="popup-ok">OK</button>
+</div>
 <p id="sorry" hidden>This fish tank needs WebGL, which this browser has turned off or doesn't support.</p>
 <p id="hint">Click the water to feed the fish</p>
 <div id="bar" role="group" aria-label="Tank controls">
@@ -37,6 +44,9 @@
 <script>if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint').textContent = 'Tap the water to feed the fish';</script>
 <script src="vendor/three.global.js"></script>
 <script src="src/util.js"></script>
+<script src="src/frame.js"></script>
+<script src="src/borders.js"></script>
+<script src="src/antics.js"></script>
 <script src="src/water.js"></script>
 <script src="src/scape.js"></script>
 <script src="src/plants.js"></script>

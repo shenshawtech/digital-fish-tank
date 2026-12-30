@@ -82,6 +82,13 @@
       syncs.push(() => b.setAttribute('aria-pressed', !!decor.now[key]));
       return b;
     };
+    const borders = el('div', { className: 'borders', attrs: { role: 'group', 'aria-label': 'Tank border' } });
+    for (const [id, b] of Object.entries(Tank.BORDERS)) {
+      const pick = el('button', { onclick: () => setDecor({ border: id }) }, Tank.borderPreview(id), b.name);
+      syncs.push(() => pick.setAttribute('aria-pressed', decor.now.border === id));
+      borders.append(pick);
+    }
+    section('Tank border', borders);
     section('Plants', amount('tallGrass', 'Tall grass'), amount('greenStems', 'Green stems'), amount('redStems', 'Red stems'), amount('broadLeaves', 'Broad leaves'), amount('carpet', 'Grass carpet'));
 
     const swatches = el('div', { className: 'swatches', attrs: { role: 'group', 'aria-label': 'Glass color' } });

@@ -12,6 +12,7 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 
 - **Pick your fish:** open **Fish** and choose how many of each kind, up to 60 in all.
 - **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
+- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button.
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
 - **Change the light:** day, dusk or night.
@@ -28,6 +29,9 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | File | What it does |
 | --- | --- |
 | `src/util.js` | Shared helpers, the shape of the sand, and the shader patch that puts every material "underwater" |
+| `src/borders.js` | The borders. To add one, describe it in the list at the end |
+| `src/frame.js` | Fits the water inside the border, and paints and moves it |
+| `src/antics.js` | What the borders do when you click them |
 | `src/water.js` | Backdrop, surface, light rays, rippling light, floating specks |
 | `src/scape.js` | Sand, pebbles, rocks, driftwood |
 | `src/plants.js` | The plants and how they sway |

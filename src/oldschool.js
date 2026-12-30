@@ -27,7 +27,8 @@
 
   Tank.buildOldSchool = ({ canvas, life, decor }) => {
     const g = canvas.getContext('2d');
-    let W = 1, H = 1, unit = 1, half = 1; // unit: pixels per tank unit, half: half the visible width
+    let W = 1, H = 1, OX = 0, OY = 0, dots = 1; // the water: its size and its corner, in dots; and dots per pixel
+    let unit = 1, half = 1; // unit: pixels per tank unit, half: half the visible width
 
     // --- marks -------------------------------------------------------------------
     // Each mark is drawn once with its glow, then stamped wherever it is needed.
@@ -67,18 +68,21 @@
     const picture = (art, color, at, fill = '', alpha = 0.8) => {
       const em = Math.max(8, Math.round(unit * 0.3 * clamp(half / 8, 0.5, 1))), s = stamp(art.join('\n').replaceAll('@', fill), color, em);
       g.globalAlpha = alpha;
-      g.setTransform(1, 0, 0, 1, clamp(X(at * half), s.w / 2, Math.max(s.w / 2, W - s.w / 2)), Y(0.42));
+      g.setTransform(1, 0, 0, 1, clamp(X(at * half), OX + s.w / 2, OX + Math.max(s.w / 2, W - s.w / 2)), Y(0.42));
       g.drawImage(s.c, -s.w / 2 - s.pad, -s.h - s.pad);
     };
 
     // --- where things are ----------------------------------------------------------
     // A flat front view: nearer things spread out a little, heights stay put.
     const near = (z) => 15 / (15 - z);
-    const X = (x, z = 0) => W / 2 + x * near(z) * unit, Y = (y) => H / 2 - (y - 4.75) * unit;
+    const X = (x, z = 0) => OX + W / 2 + x * near(z) * unit, Y = (y) => OY + H / 2 - (y - 4.75) * unit;
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      W = canvas.width = Math.round(window.innerWidth * ratio);
-      H = canvas.height = Math.round(window.innerHeight * ratio);
+      canvas.width = Math.round(window.innerWidth * ratio);
+      canvas.height = Math.round(window.innerHeight * ratio);
+      const o = Tank.opening();
+      [W, H, OX, OY] = [o.w, o.h, o.x, o.y].map((v) => Math.round(v * ratio));
+      dots = ratio;
       unit = H / (30 * Math.tan(Math.PI / 9)); // same scale as the 3D camera
       half = W / 2 / unit;
       stamps.clear();
@@ -95,11 +99,13 @@
       if (!m) moves.set(f, (m = { side: f.fwd.x < 0 ? -1 : 1, spin: 1, bend: null }));
       // Which way it faces on screen. Turning around, it curls through up or down, head first.
       if (f.fwd.x * m.side < -0.2) { m.side *= -1; m.spin = (f.pos.y > 5 ? 1 : -1) * -m.side; }
-      const aim = m.side > 0 ? -f.pitch : Math.PI + f.pitch;
+      const tumbling = f.tumble > 0.4;
+      if (tumbling) m.side = Math.cos(f.roll) < 0 ? -1 : 1;
+      const aim = tumbling ? -f.roll : m.side > 0 ? -f.pitch : Math.PI + f.pitch;
       m.bend ||= new Array(n + 2).fill(aim);
       let d = wrap(aim - m.bend[0]);
-      if (Math.abs(d) > 2 && Math.sign(d) !== m.spin) d += m.spin * TAU;
-      m.bend[0] += clamp(d * 2.4, -2.8, 2.8) * dt;
+      if (!tumbling && Math.abs(d) > 2 && Math.sign(d) !== m.spin) d += m.spin * TAU;
+      m.bend[0] += clamp(d * (tumbling ? 9 : 2.4), tumbling ? -14 : -2.8, tumbling ? 14 : 2.8) * dt;
       for (let i = 1; i < m.bend.length; i++) m.bend[i] += (m.bend[i - 1] - m.bend[i]) * (1 - Math.exp(-dt * 7.5));
 
       const scale = near(f.pos.z) * unit * Tank.smooth(0, 1, clamp(f.grow, 0, 1));
@@ -196,15 +202,63 @@
       }
     };
 
+    // The tank's border: a row of marks around the opening, over a dark band that hides what swims behind it.
+    const drawBorder = (look, t) => {
+      const { b, o, words } = Tank.typedBorder(), w = canvas.width, h = canvas.height, u = o.k * dots, color = look.water;
+      if (!b.marks || b.screen) return;
+      const middle = [OX + W / 2, OY + H / 2];
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = 1;
+      g.fillStyle = look.back[0];
+      g.beginPath(); g.rect(0, 0, w, h);
+      if (b.shape === 'round') g.ellipse(...middle, W / 2, H / 2, 0, 0, TAU); else g.rect(OX, OY, W, H);
+      g.fill('evenodd');
+      const [row, post, corner] = b.marks;
+      if (b.shape === 'round') {
+        const n = 40, r = W / 2 + 22 * u;
+        for (let i = 0; i < n; i++) { const a = (i / n) * TAU, s = u * (i % 4 ? 17 : 26); mark(row, i % 4 ? color : look.bubble, middle[0] + Math.cos(a) * r, middle[1] + Math.sin(a) * r, s, s, a); }
+      } else {
+        // How far each row sits from the opening: the middle of a thin border, close in on a thick one.
+        const off = (v) => Math.min(v / 2, unit * 0.32), [l, r, top, low] = [OX, w - OX - W, OY, h - OY - H].map(off);
+        const x0 = OX - l, x1 = OX + W + r, thin = !b.over && OY < unit * 0.2;
+        const flat = { '-': 0.2, _: 0.2, '~': 0.45, '=': 0.6 }[row] || 1;
+        for (const [y, d] of [[OY - top, top], [OY + H + low, low]]) {
+          const high = Math.min(d * 1.24, unit * 0.3), n = Math.round(W / (high * 1.15)), step = W / n;
+          for (let i = 0; i < n; i++) mark(row, color, OX + (i + 0.5) * step, y, step * 0.74, high * flat);
+          if (!b.turning) for (const x of [x0, x1]) mark(corner, look.bubble, x, y, Math.min(l * 1.6, high * 1.2), thin ? high * 0.6 : high * 1.1);
+        }
+        const wide = Math.min(l * 1.24, unit * 0.26), n = Math.round(H / (unit * 0.36)), step = H / n;
+        for (let i = 0; i < n; i++) for (const x of [x0, x1]) mark(post, color, x, OY + (i + 0.5) * step, post === '|' ? wide * 0.3 : wide, step * 0.74);
+      }
+      // Gears in the corners, turning.
+      if (b.turning) for (const [x, y, d] of [[0, 0, 1], [1, 0, -1], [0, 1, -1], [1, 1, 1]]) {
+        const r = OY * 0.62, px = lerp(r, w - r, x), py = lerp(r, h - r, y);
+        for (let i = 0; i < 9; i++) {
+          const a = d * t * 0.3 + (i / 9) * TAU;
+          mark('=', look.bubble, px + Math.cos(a) * r * 0.86, py + Math.sin(a) * r * 0.86, r * 0.34, r * 0.3, a);
+        }
+        mark('O', look.bubble, px, py, r * 1.3, r * 1.3); mark('*', look.bubble, px, py, r * 0.7, r * 0.7, d * t * 0.3);
+      }
+      // Words: signs, titles and things to click. They keep inside the window.
+      for (const s of words) {
+        if (s.blink && t % 1 > 0.55) continue;
+        const wide = Math.min(s.words.length * s.h * 0.56 * u, w * 0.9), high = Math.min(s.h * u, (wide / s.words.length) * 1.8), x = clamp(s.x * u, wide / 2 + 6 * u, w - wide / 2 - 6 * u), y = s.y * u;
+        const c = Math.cos(s.turn || 0), n = Math.sin(s.turn || 0);
+        g.setTransform(c, n, -n, c, x, y); g.globalAlpha = 1; g.fillStyle = look.back[0];
+        g.fillRect(-wide / 2 - 5 * u, -high * 0.7, wide + 10 * u, high * 1.4);
+        mark(s.words, look.food, x, y, wide, high * 0.8, s.turn || 0);
+      }
+    };
+
     return {
       draw(dt, t, mode) {
         const look = SCREENS[mode], now = decor.now;
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.globalAlpha = 1;
-        const back = g.createLinearGradient(0, 0, 0, H);
+        const back = g.createLinearGradient(0, 0, 0, canvas.height);
         back.addColorStop(0, look.back[1]); back.addColorStop(1, look.back[0]);
         g.fillStyle = back;
-        g.fillRect(0, 0, W, H);
+        g.fillRect(0, 0, canvas.width, canvas.height);
 
         if (now.driftwood) picture(ART.driftwood, look.decor, -0.24);
         if (now.bonsai) picture(ART.bonsai, look.decor, 0.56);
@@ -231,6 +285,7 @@
         if (now.bubbles) drawBubbles(t, look.bubble);
         for (const p of life.flakes) mark('*', look.food, X(p.pos.x, p.pos.z), Y(p.pos.y), unit * 0.2 * p.size, unit * 0.2 * p.size, p.age * 0.6 + p.seed, clamp((45 - p.rest) / 4, 0, 1));
         drawSurface(t, look.water);
+        drawBorder(look, t);
       },
     };
   };

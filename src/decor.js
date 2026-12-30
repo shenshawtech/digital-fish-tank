@@ -1,11 +1,13 @@
 // What's in the tank besides fish. Each part is a layer that can be rebuilt on its own.
 (() => {
   Tank.DECOR_DEFAULTS = {
+    border: 'black',
     floor: 'sand', rocks: 'stone', glass: 'cobalt', driftwood: true, bonsai: false,
     tallGrass: 2, greenStems: 2, redStems: 2, broadLeaves: 2, carpet: 2,
     castle: false, chest: false, urns: false, bubbles: true,
   };
   const LAYERS = {
+    border: [['border'], (g, c) => Tank.setBorder(c.border)], // around the screen, not in the scene
     floor: [['floor'], (g, c) => Tank.buildFloor(g, c.floor)],
     rocks: [['rocks', 'glass'], (g, c) => Tank.buildRocks(g, c.rocks, c.glass)],
     driftwood: [['driftwood'], (g) => Tank.buildDriftwood(g)],
