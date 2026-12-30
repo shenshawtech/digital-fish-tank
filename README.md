@@ -11,13 +11,14 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 ## Things to do
 
 - **Pick your fish:** open **Fish** and choose how many of each kind, up to 60 in all.
+- **Choose how they swim:** in **Fish**, set how far apart they keep and pick a pattern: Lazy Sunday, Zoomies, Synchronized swimming, Conga line, Follow the leader, Rush hour or Shark! Then add a few troublemakers: wild swimmers that dart and loop, and jumpers that leap out of the tank and splash back in, or misjudge it and bonk into the border.
 - **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
 - **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button.
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
 - **Change the light:** day, dusk or night.
 - **Go old school:** see the same tank drawn in glowing punctuation marks. Day, dusk and night become blue, amber and green screens.
-- **Turn on sound:** a quiet filter and bubbles.
+- **Turn on sound:** open **Sound** and mix the pump hum, bubbles, trickling water, splashes, bonks, feeding, gravel, night crickets and rain. Several borders have sounds of their own, with one switch for all of them.
 - **Full screen:** the controls fade away when you stop moving the pointer.
 
 Your choices are remembered in your browser.
@@ -40,10 +41,13 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | `src/decor.js` | The list of tank contents, and swapping them |
 | `src/species.js` | The 25 kinds of fish: looks and habits |
 | `src/fish.js` | Fish bodies, fins, skin patterns and swimming motion |
+| `src/swim.js` | Swimming styles (wild swimmers, jumpers) and splashes. To add a style, describe it in the list at the top |
+| `src/patterns.js` | Swim patterns for the whole tank, from Lazy Sunday to Shark! To add one, describe it in the list |
 | `src/behavior.js` | Moods, company, hunger, curiosity and food |
 | `src/oldschool.js` | The old school view, drawn with punctuation marks |
-| `src/sound.js` | Sound |
-| `src/panels.js`, `src/photos.js` | The Fish and Tank pickers, and photo credits |
+| `src/sound.js` | The sounds of the tank. To add one, describe it in the list at the top |
+| `src/bordersounds.js` | The sounds that come with a border |
+| `src/panels.js`, `src/photos.js` | The Fish, Tank and Sound panels, and photo credits |
 | `src/main.js` | Camera, lights, time of day, controls and the frame loop |
 
 To add a kind of fish, describe it in `src/species.js`. The top of that file explains every setting. A photo is optional: put it in `photos/` and add its credit to `src/photos.js`.

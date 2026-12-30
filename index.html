@@ -26,7 +26,7 @@
   <button id="open-tank" aria-expanded="false" aria-controls="panel">Tank</button>
   <button id="light" title="Change the light">Day</button>
   <button id="classic" aria-pressed="false" title="Draw the tank with punctuation marks">Old school</button>
-  <button id="sound" aria-pressed="false">Sound</button>
+  <button id="open-sound" aria-expanded="false" aria-controls="panel">Sound</button>
   <button id="full">Full screen</button>
 </div>
 <aside id="panel" aria-label="Set up your tank" hidden>
@@ -34,11 +34,13 @@
     <div id="tabs" role="tablist">
       <button role="tab" id="tab-fish" aria-controls="page-fish">Fish</button>
       <button role="tab" id="tab-tank" aria-controls="page-tank">Tank</button>
+      <button role="tab" id="tab-sound" aria-controls="page-sound">Sound</button>
     </div>
     <button id="close" aria-label="Close">Done</button>
   </header>
   <section id="page-fish" role="tabpanel" aria-labelledby="tab-fish"></section>
   <section id="page-tank" role="tabpanel" aria-labelledby="tab-tank" hidden></section>
+  <section id="page-sound" role="tabpanel" aria-labelledby="tab-sound" hidden></section>
 </aside>
 <!-- Plain scripts, in order, so the page also works when opened straight from disk. -->
 <script>if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint').textContent = 'Tap the water to feed the fish';</script>
@@ -55,9 +57,12 @@
 <script src="src/decor.js"></script>
 <script src="src/species.js"></script>
 <script src="src/fish.js"></script>
+<script src="src/swim.js"></script>
+<script src="src/patterns.js"></script>
 <script src="src/behavior.js"></script>
 <script src="src/oldschool.js"></script>
 <script src="src/sound.js"></script>
+<script src="src/bordersounds.js"></script>
 <script src="src/photos.js"></script>
 <script src="src/panels.js"></script>
 <script src="src/main.js"></script>

@@ -411,7 +411,7 @@
 
   // The nth fish of a kind. Fish that look alike share geometry and skin.
   Tank.makeFish = (kind, n) => {
-    const spec = Tank.SPECIES[kind], pick = spec.variants ? n % spec.variants.length : 0;
+    const spec = Tank.SPECIES[kind] || Tank.VISITORS[kind], pick = spec.variants ? n % spec.variants.length : 0;
     let v = spec.variants?.[pick], size = spec.size, look = 0;
     if (typeof v === 'string') { // goldfish
       size = spec.sizes[pick];

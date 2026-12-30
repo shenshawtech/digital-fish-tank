@@ -25,7 +25,7 @@
     dusk: { deep: C('#1b1838'), mid: C('#7a3f63'), top: C('#f2a184'), sun: C('#ffb070'), sunPower: 2.7, sky: C('#d99bb0'), floor: C('#4a3442'), fill: 1.15, caustic: 0.8, rays: 0.8, env: 0.55 },
     night: { deep: C('#020716'), mid: C('#07224f'), top: C('#3d78c8'), sun: C('#86b4ff'), sunPower: 1.25, sky: C('#4b78c4'), floor: C('#101a33'), fill: 0.75, caustic: 0.65, rays: 0.45, env: 0.3 },
   };
-  let mode = 'day';
+  let mode = 'day', classic = false;
   const sun = new THREE.DirectionalLight(), fill = new THREE.HemisphereLight(), front = new THREE.DirectionalLight('#ffffff', 0);
   sun.position.set(-3, 18, 5);
   sun.target.position.set(0, 1, -1);
@@ -60,10 +60,24 @@
   };
   applyMode(1);
 
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   // --- view -------------------------------------------------------------------
   const view = {
     halfWidth: (z) => Math.min(12, (CAM.z - z) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect),
     pointer: { pos: new THREE.Vector3(), still: 99 },
+    // How high the border's edge looks from here, for jumpers that hit it. Nothing if there is no border.
+    top(x, z) {
+      const kind = document.body.dataset.border;
+      if (!kind || kind === 'none') return null;
+      const high = (CAM.z - z) * Math.tan((camera.fov * Math.PI) / 360), round = Tank.BORDERS[kind].shape === 'round';
+      const middle = classic ? 4.75 : CAM.y - (CAM.z - z) * 0.009;
+      return middle + (classic ? 5.4 : high) * (round ? Math.sqrt(Math.max(0, 1 - (x / (high * camera.aspect)) ** 2)) : 1);
+    },
+    bonk() {
+      if (still.matches) return;
+      for (const id of ['border', classic && 'old']) if (id) document.getElementById(id).animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 3px' }, { translate: '0 -2px' }, { translate: '0 0' }], 320);
+    },
   };
   let maxRatio = Math.min(window.devicePixelRatio || 1, 2), ratio = maxRatio;
   const resize = () => {
@@ -130,7 +144,6 @@
   on('light', () => setMode({ day: 'dusk', dusk: 'night', night: 'day' }[mode]));
   setMode(MODES[panels.state.mode] ? panels.state.mode : 'day');
   applyMode(1);
-  let classic = false;
   const setClassic = (v) => {
     classic = v;
     document.body.classList.toggle('old-school', v);
@@ -143,8 +156,6 @@
   Tank.buildAntics({ feed: feedSomewhere, busy: panels.isOpen, nextChannel() {
     if (classic) { setClassic(false); setMode('day'); } else if (mode === 'night') setClassic(true); else setMode(mode === 'day' ? 'dusk' : 'night');
   } });
-  let sound = false;
-  on('sound', (e) => { sound = !sound; Tank.setSound(sound); e.currentTarget.setAttribute('aria-pressed', sound); });
   const full = document.getElementById('full');
   if (!document.fullscreenEnabled) full.hidden = true;
   on('full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}));
@@ -152,7 +163,6 @@
   showBar();
 
   // --- frame loop -------------------------------------------------------------------
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   let time = 20, last = 0, slow = 0, frames = 0, lastStep = 0;
   const step = (dt) => {
     time += dt; lastStep = dt;

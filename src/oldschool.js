@@ -94,24 +94,25 @@
     const kinds = Object.keys(Tank.SPECIES), moves = new WeakMap(), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
     const drawFish = (f, dt, look) => {
       const shape = f.spec.shape || { deep: 0.2, belly: 0.2 }, thin = (shape.deep + shape.belly) * (f.fancy ? 1.3 : 1);
-      const n = f.kind === 'kuhli' ? 7 : f.size < 0.72 ? 3 : thin > 0.6 ? 4 : 5;
+      const n = f.kind === 'shark' ? 9 : f.kind === 'kuhli' ? 7 : f.size < 0.72 ? 3 : thin > 0.6 ? 4 : 5;
       let m = moves.get(f);
       if (!m) moves.set(f, (m = { side: f.fwd.x < 0 ? -1 : 1, spin: 1, bend: null }));
       // Which way it faces on screen. Turning around, it curls through up or down, head first.
-      if (f.fwd.x * m.side < -0.2) { m.side *= -1; m.spin = (f.pos.y > 5 ? 1 : -1) * -m.side; }
+      const looping = f.act.loop > 0, quick = looping || !!f.act.stage;
+      if (!looping && f.fwd.x * m.side < -0.2) { m.side *= -1; m.spin = (f.pos.y > 5 ? 1 : -1) * -m.side; }
       const tumbling = f.tumble > 0.4;
       if (tumbling) m.side = Math.cos(f.roll) < 0 ? -1 : 1;
       const aim = tumbling ? -f.roll : m.side > 0 ? -f.pitch : Math.PI + f.pitch;
       m.bend ||= new Array(n + 2).fill(aim);
       let d = wrap(aim - m.bend[0]);
       if (!tumbling && Math.abs(d) > 2 && Math.sign(d) !== m.spin) d += m.spin * TAU;
-      m.bend[0] += clamp(d * (tumbling ? 9 : 2.4), tumbling ? -14 : -2.8, tumbling ? 14 : 2.8) * dt;
+      m.bend[0] += clamp(d * (tumbling || quick ? 9 : 2.4), tumbling || quick ? -14 : -2.8, tumbling || quick ? 14 : 2.8) * dt;
       for (let i = 1; i < m.bend.length; i++) m.bend[i] += (m.bend[i - 1] - m.bend[i]) * (1 - Math.exp(-dt * 7.5));
 
       const scale = near(f.pos.z) * unit * Tank.smooth(0, 1, clamp(f.grow, 0, 1));
       const L = Math.max(f.size, 0.62) * 1.35 * scale, tall = Math.max(f.size, 0.62) * clamp(thin, 0.17, 0.8) * 1.3 * scale;
       if (L < 2) return;
-      const color = look.fish[kinds.indexOf(f.kind) % look.fish.length], alpha = clamp(0.86 + f.pos.z * 0.07, 0.6, 1);
+      const color = look.fish[Math.max(0, kinds.indexOf(f.kind)) % look.fish.length], alpha = clamp(0.86 + f.pos.z * 0.07, 0.6, 1);
       // Walk from nose to tail, a mark at a time.
       const head = L * 0.23, seg = (L * 0.54) / n, tail = L * 0.23, spots = [];
       let x = 0, y = 0, cx = 0, cy = 0;
@@ -149,6 +150,7 @@
         } else {
           const u = (i - 0.5) / n, h = tall * lerp(1, 0.42, Tank.smooth(0.3, 1.05, u)); // fullest behind the head
           put(')', 0, 0, seg * 1.12, h);
+          if (i === 4 && f.kind === 'shark') put('^', 0, m.side * -h * 0.95, seg * 2.4, h * 1.5, m.side > 0 ? 0 : Math.PI);
           if (i === 2 && thin > 0.6 && f.spec.tall) for (const k of [-1, 1]) put(k < 0 ? '\\' : '/', -seg, k * h * 0.72, seg * 1.2, h * 0.5); // tall fins
         }
       });
@@ -281,8 +283,15 @@
           }
         });
 
-        for (const f of [...life.fish].sort((a, b) => a.pos.z - b.pos.z)) drawFish(f, dt, look);
+        for (const f of [...life.fish, ...life.visitors].sort((a, b) => a.pos.z - b.pos.z)) drawFish(f, dt, look);
         if (now.bubbles) drawBubbles(t, look.bubble);
+        for (const s of life.splashes.signs) mark(s.ch, look.food, X(s.x, s.z), Y(s.y), unit * s.size * 0.6, unit * s.size * 0.6, 0, s.alpha);
+        // Splashes: bubbles dragged under, and drops flying up.
+        for (const b of life.splashes.bits) mark(b.size > 0.06 ? 'o' : '.', look.bubble, X(b.x, b.z), Y(b.y), unit * b.size * 2.4, unit * b.size * 2.4);
+        for (const r of life.splashes.rings) if (r.age > 0 && r.age < 0.7) for (let i = -3; i <= 3; i++) {
+          const p = r.age / 0.7;
+          mark(i ? "'" : '.', look.food, X(r.x + i * 0.5 * r.power * p, r.z), Y(Tank.SURFACE + (3 - Math.abs(i)) * 0.6 * r.power * p * (1 - p)), unit * 0.07, unit * 0.2, i * 0.3, 1 - p);
+        }
         for (const p of life.flakes) mark('*', look.food, X(p.pos.x, p.pos.z), Y(p.pos.y), unit * 0.2 * p.size, unit * 0.2 * p.size, p.age * 0.6 + p.seed, clamp((45 - p.rest) / 4, 0, 1));
         drawSurface(t, look.water);
         drawBorder(look, t);

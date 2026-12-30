@@ -20,6 +20,7 @@
     const say = (asked) => {
       $('popup-text').textContent = MESSAGES[next++ % MESSAGES.length];
       popup.hidden = false;
+      Tank.sound.act('popup');
       clearTimeout(timer);
       if (asked) { from = document.activeElement; $('popup-ok').focus({ preventScroll: true }); } else timer = setTimeout(close, 20000); // one nobody asked for goes away again
     };
@@ -34,11 +35,11 @@
       body.classList.toggle('shaking', setting === 3);
     };
     const ACTS = {
-      feed,
+      feed() { feed(); Tank.sound.act('feed'); },
       popup: () => say(true),
-      channel() { nextChannel(); Tank.turnDial('channel', ++turns * 30); },
-      wash() { wash((Tank.washing + 1) % WASH.length); washed++; Tank.turnDial('wash', washed * 90); },
-      changed() { popup.hidden = true; clearTimeout(timer); wash(0); washed = 0; Tank.turnDial('wash', 0); }, // a different border
+      channel() { nextChannel(); Tank.sound.act('channel'); Tank.turnDial('channel', ++turns * 30); },
+      wash() { wash((Tank.washing + 1) % WASH.length); washed++; Tank.turnDial('wash', washed * 90); Tank.sound.act('wash', Tank.washing); },
+      changed() { popup.hidden = true; clearTimeout(timer); wash(0); washed = 0; Tank.turnDial('wash', 0); Tank.sound.changeBorder(); }, // a different border
     };
     let washed = 0;
     Tank.act = (name) => ACTS[name]();

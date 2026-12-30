@@ -33,6 +33,16 @@
   const live = { deep: 0.14, belly: 0.17, wide: 0.1, peak: 0.36, stem: 0.085, nose: 0.03 };
   const clear = '#dfeaf0';
 
+  // Drops by, but can't be picked.
+  Tank.VISITORS = {
+    shark: {
+      name: 'Shark', size: 4.4, shoal: 0, cruise: 1.9, dash: 1.9, wiggle: 0.6,
+      shape: { deep: 0.1, belly: 0.085, wide: 0.075, peak: 0.36, stem: 0.022, nose: 0.012 }, tail: ['fork', 1.15, 1.5], scales: 0, iris: '#1a2024', eye: 0.42,
+      fins: { top: [[0.4, 0.05, 0.08], [0.43, 0.12, 0.16], [0.47, 0.17, 0.17], [0.52, 0.1, 0.03]], bottom: [[0.76, 0.03, 0.03], [0.79, 0.06, 0.05], [0.83, 0.05, 0.01]] },
+      colors: ['#4d6474', '#7d95a3', '#eef3f3', '#5b7282'],
+    },
+  };
+
   Tank.SPECIES = {
     goldfish: {
       name: 'Goldfish', latin: 'Carassius auratus', size: 1.5, level: [0.15, 0.85], shoal: 0.35, cruise: 0.72, dash: 2.7,
