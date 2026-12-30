@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digital fish tank</title>
+<meta name="description" content="A relaxing 3D fish tank that fills the screen. Fish swim, forage and rest among swaying plants, driftwood, bubbles and light rays. Pick from 25 common aquarium fish, choose plants, rocks, trees and ornaments, click the water to feed, and switch between day, dusk and night. A virtual aquarium and ambient screensaver.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="tank" role="img" aria-label="Fish swimming in a planted fish tank"></canvas>
+<div id="glass"></div>
+<p id="sorry" hidden>This fish tank needs WebGL, which this browser has turned off or doesn't support.</p>
+<p id="hint">Click the water to feed the fish</p>
+<div id="bar" role="group" aria-label="Tank controls">
+  <button id="feed">Feed</button>
+  <button id="open-fish" aria-expanded="false" aria-controls="panel">Fish</button>
+  <button id="open-tank" aria-expanded="false" aria-controls="panel">Tank</button>
+  <button id="light" title="Change the light">Day</button>
+  <button id="sound" aria-pressed="false">Sound</button>
+  <button id="full">Full screen</button>
+</div>
+<aside id="panel" aria-label="Set up your tank" hidden>
+  <header>
+    <div id="tabs" role="tablist">
+      <button role="tab" id="tab-fish" aria-controls="page-fish">Fish</button>
+      <button role="tab" id="tab-tank" aria-controls="page-tank">Tank</button>
+    </div>
+    <button id="close" aria-label="Close">Done</button>
+  </header>
+  <section id="page-fish" role="tabpanel" aria-labelledby="tab-fish"></section>
+  <section id="page-tank" role="tabpanel" aria-labelledby="tab-tank" hidden></section>
+</aside>
+<!-- Plain scripts, in order, so the page also works when opened straight from disk. -->
+<script>if (matchMedia('(pointer: coarse)').matches) document.getElementById('hint').textContent = 'Tap the water to feed the fish';</script>
+<script src="vendor/three.global.js"></script>
+<script src="src/util.js"></script>
+<script src="src/water.js"></script>
+<script src="src/scape.js"></script>
+<script src="src/plants.js"></script>
+<script src="src/bubbles.js"></script>
+<script src="src/ornaments.js"></script>
+<script src="src/decor.js"></script>
+<script src="src/species.js"></script>
+<script src="src/fish.js"></script>
+<script src="src/behavior.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/photos.js"></script>
+<script src="src/panels.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

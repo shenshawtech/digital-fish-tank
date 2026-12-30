@@ -1,0 +1,51 @@
+# Digital fish tank
+
+A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish and watch them wander, shoal, rest, sift the sand and beg for food among swaying plants, driftwood, bubbles and light rays.
+
+**[Watch the tank](https://shenshawtech.github.io/digital-fish-tank/)**
+
+## Run your own copy
+
+[Download the code](https://github.com/shenshawtech/digital-fish-tank/archive/HEAD.zip), unzip it and open `index.html`. There is nothing to install and no build step, and it works offline.
+
+## Things to do
+
+- **Pick your fish:** open **Fish** and choose how many of each kind, up to 60 in all.
+- **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
+- **Feed the fish:** click or tap the water where you want the food to land.
+- **Say hello:** hold the pointer still over the water and the curious ones come to look.
+- **Change the light:** day, dusk or night.
+- **Turn on sound:** a quiet filter and bubbles.
+- **Full screen:** the controls fade away when you stop moving the pointer.
+
+Your choices are remembered in your browser.
+
+## How it works
+
+Everything is made in code with [Three.js](https://threejs.org): no 3D models or sound files. The only pictures are the photos in the fish picker.
+
+| File | What it does |
+| --- | --- |
+| `src/util.js` | Shared helpers, the shape of the sand, and the shader patch that puts every material "underwater" |
+| `src/water.js` | Backdrop, surface, light rays, rippling light, floating specks |
+| `src/scape.js` | Sand, pebbles, rocks, driftwood |
+| `src/plants.js` | The plants and how they sway |
+| `src/bubbles.js` | Air stones and bubbles |
+| `src/ornaments.js` | Castle, treasure chest and clay urns |
+| `src/decor.js` | The list of tank contents, and swapping them |
+| `src/species.js` | The 25 kinds of fish: looks and habits |
+| `src/fish.js` | Fish bodies, fins, skin patterns and swimming motion |
+| `src/behavior.js` | Moods, company, hunger, curiosity and food |
+| `src/sound.js` | Sound |
+| `src/panels.js`, `src/photos.js` | The Fish and Tank pickers, and photo credits |
+| `src/main.js` | Camera, lights, time of day, controls and the frame loop |
+
+To add a kind of fish, describe it in `src/species.js`. The top of that file explains every setting. A photo is optional: put it in `photos/` and add its credit to `src/photos.js`.
+
+## License and credits
+
+The code is under the [MIT license](LICENSE). The photos in `photos/` are not: each keeps its own license.
+
+The fish photos were shared by iNaturalist users under Creative Commons licenses. See [photos/CREDITS.md](photos/CREDITS.md); keep those credits if you reuse the photos.
+
+`vendor/three.global.js` is Three.js 0.188.0 (MIT license, see `vendor/THREE-LICENSE.txt`), bundled as a plain script so the page can be opened straight from disk.
