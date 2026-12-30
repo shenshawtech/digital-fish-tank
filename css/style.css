@@ -12,16 +12,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #06303c; col
 #glass { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(120% 110% at 50% 42%, transparent 62%, rgb(0 12 20 / .5)); }
 #hint, #bar { position: fixed; left: 50%; translate: -50% 0; transition: opacity .8s; }
 #hint { margin: 0; bottom: calc(84px + env(safe-area-inset-bottom)); text-shadow: 0 1px 8px rgb(0 20 30 / .9); pointer-events: none; white-space: nowrap; }
-#bar { bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(2 28 38 / .66); backdrop-filter: blur(10px); }
+#bar { bottom: calc(18px + env(safe-area-inset-bottom)); width: max-content; display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(2 28 38 / .66); backdrop-filter: blur(10px); }
 .gone { opacity: 0; pointer-events: none; }
-button { min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+button { min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 button:hover { background: rgb(255 255 255 / .12); }
 button:focus-visible { outline: 2px solid #ffb35c; outline-offset: 1px; }
 button[aria-pressed=true] { background: rgb(255 255 255 / .2); }
 #feed { background: #ff8a24; color: #2a1000; font-weight: 700; }
 #feed:hover { background: #ffa24d; }
 #sorry { position: fixed; inset: 0; margin: auto; width: min(90%, 420px); height: fit-content; text-align: center; }
-@media (max-width: 480px) { button { padding: 0 7px; font-size: 14px; white-space: nowrap; } #bar { gap: 0; } #full { display: none; } }
+@media (max-width: 640px) { button { padding: 0 7px; font-size: 14px; } #bar { gap: 0; } }
+@media (max-width: 480px) { #full { display: none; } }
 
 /* --- the side panel --- */
 [hidden] { display: none !important; }
