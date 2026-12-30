@@ -9,6 +9,7 @@
 </head>
 <body>
 <canvas id="tank" role="img" aria-label="Fish swimming in a planted fish tank"></canvas>
+<canvas id="old" aria-hidden="true"></canvas>
 <div id="glass"></div>
 <p id="sorry" hidden>This fish tank needs WebGL, which this browser has turned off or doesn't support.</p>
 <p id="hint">Click the water to feed the fish</p>
@@ -17,6 +18,7 @@
   <button id="open-fish" aria-expanded="false" aria-controls="panel">Fish</button>
   <button id="open-tank" aria-expanded="false" aria-controls="panel">Tank</button>
   <button id="light" title="Change the light">Day</button>
+  <button id="classic" aria-pressed="false" title="Draw the tank with punctuation marks">Old school</button>
   <button id="sound" aria-pressed="false">Sound</button>
   <button id="full">Full screen</button>
 </div>
@@ -44,6 +46,7 @@
 <script src="src/species.js"></script>
 <script src="src/fish.js"></script>
 <script src="src/behavior.js"></script>
+<script src="src/oldschool.js"></script>
 <script src="src/sound.js"></script>
 <script src="src/photos.js"></script>
 <script src="src/panels.js"></script>

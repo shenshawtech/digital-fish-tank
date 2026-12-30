@@ -81,7 +81,7 @@
   const water = Tank.buildWater(scene, renderer);
   const decor = Tank.buildDecor(scene);
   const life = Tank.buildLife(scene, view);
-
+  const oldSchool = Tank.buildOldSchool({ canvas: document.getElementById('old'), life, decor });
 
   // --- input ----------------------------------------------------------------------
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), glance = { x: 0, y: 0 };
@@ -127,6 +127,15 @@
   on('light', () => setMode({ day: 'dusk', dusk: 'night', night: 'day' }[mode]));
   setMode(MODES[panels.state.mode] ? panels.state.mode : 'day');
   applyMode(1);
+  let classic = false;
+  const setClassic = (v) => {
+    classic = v;
+    document.body.classList.toggle('old-school', v);
+    document.getElementById('classic').setAttribute('aria-pressed', v);
+    panels.saved({ classic });
+  };
+  on('classic', () => setClassic(!classic));
+  setClassic(panels.state.classic === true);
   let sound = false;
   on('sound', (e) => { sound = !sound; Tank.setSound(sound); e.currentTarget.setAttribute('aria-pressed', sound); });
   const full = document.getElementById('full');
@@ -137,9 +146,9 @@
 
   // --- frame loop -------------------------------------------------------------------
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let time = 20, last = 0, slow = 0, frames = 0;
+  let time = 20, last = 0, slow = 0, frames = 0, lastStep = 0;
   const step = (dt) => {
-    time += dt;
+    time += dt; lastStep = dt;
     U.uTime.value = time;
     view.pointer.still += dt;
     applyMode(1 - Math.exp(-dt * 0.9));
@@ -151,13 +160,17 @@
     camera.position.copy(CAM);
     camera.lookAt(CAM.x * 0.3, 4.75, -2);
   };
-  const draw = () => { water.update(); renderer.render(scene, camera); };
+  const draw = () => {
+    if (classic) return oldSchool.draw(lastStep, time, mode);
+    water.update(); renderer.render(scene, camera);
+  };
   const frame = (now) => {
     const real = (now - last) / 1000;
     last = now;
     step(clamp(real, 0.001, 0.05));
     draw();
     // On slower machines, trade a little sharpness for smooth motion.
+    if (classic) { slow = frames = 0; return; }
     if (real < 0.5) { slow = lerp(slow || real, real, 0.05); frames++; }
     if (frames > 90 && slow > 1 / 38 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.82); frames = 0; resize(); }
   };
@@ -165,5 +178,5 @@
   if (!location.hash.includes('paused')) renderer.setAnimationLoop(frame);
 
   // Handy in the browser console: tank.feed(0), tank.setMode('night')
-  window.tank = { life, decor, camera, scene, renderer, view, step, draw, feed: feedAt, setMode };
+  window.tank = { life, decor, camera, scene, renderer, view, step, draw, feed: feedAt, setMode, setClassic };
 })();

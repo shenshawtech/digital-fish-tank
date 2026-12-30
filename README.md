@@ -15,6 +15,7 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
 - **Change the light:** day, dusk or night.
+- **Go old school:** see the same tank drawn in glowing punctuation marks. Day, dusk and night become blue, amber and green screens.
 - **Turn on sound:** a quiet filter and bubbles.
 - **Full screen:** the controls fade away when you stop moving the pointer.
 
@@ -36,6 +37,7 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | `src/species.js` | The 25 kinds of fish: looks and habits |
 | `src/fish.js` | Fish bodies, fins, skin patterns and swimming motion |
 | `src/behavior.js` | Moods, company, hunger, curiosity and food |
+| `src/oldschool.js` | The old school view, drawn with punctuation marks |
 | `src/sound.js` | Sound |
 | `src/panels.js`, `src/photos.js` | The Fish and Tank pickers, and photo credits |
 | `src/main.js` | Camera, lights, time of day, controls and the frame loop |
