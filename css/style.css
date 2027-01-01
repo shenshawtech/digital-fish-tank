@@ -36,18 +36,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #06303c; col
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes wobble { 0% { rotate: 4deg; } 22% { rotate: 31deg; } 40% { rotate: 18deg; } 63% { rotate: 58deg; } 80% { rotate: 44deg; } 100% { rotate: 76deg; } }
 @media (prefers-reduced-motion: reduce) { #fixtures canvas, .shaking #border, .shaking #tank, .shaking #old, .shaking #stickies { animation: none; } .wobble { rotate: 30deg; } }
-/* Places to click on a border, and the Windows 95 message. */
+/* Places to click on a border, and the Windows 95 messages. src/antics.js places them. */
 #spots button { position: fixed; min-width: 0; padding: 0; border-radius: 8px; }
 #spots button:hover { background: rgb(255 255 255 / .1); }
-#popup { position: fixed; z-index: 3; inset: 0; margin: auto; width: min(380px, calc(100vw - 32px)); height: fit-content; padding: 3px 3px 16px; text-align: center; font: 15px/1.4 "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif; color: #000; }
-#popup, #popup button { background: #c0c0c0; border-radius: 0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
-#popup .title { display: flex; align-items: center; justify-content: space-between; margin: 1px; padding: 3px 3px 3px 8px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: 700; }
-#popup p { display: flex; align-items: center; gap: 16px; margin: 20px 18px; text-align: left; }
-#popup .icon { flex: none; width: 42px; height: 38px; padding-top: 7px; background: #ffe600; clip-path: polygon(50% 0, 100% 100%, 0 100%); text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; }
-#popup button { color: #000; }
-#popup-close { min-width: 26px; height: 24px; padding: 0; font-size: 20px; line-height: 1; }
-#popup-ok { min-width: 96px; height: 44px; }
-#popup button:focus-visible { outline: 1px dotted #000; outline-offset: -6px; }
+#popups { position: fixed; z-index: 3; inset: 0; pointer-events: none; }
+.popup { position: absolute; width: min(380px, calc(100vw - 32px)); pointer-events: auto; padding: 3px 3px 16px; text-align: center; font: 15px/1.4 "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif; color: #000; }
+.popup, .popup button { background: #c0c0c0; border-radius: 0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+.popup .title { display: flex; align-items: center; justify-content: space-between; margin: 1px; padding: 3px 3px 3px 8px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: 700; }
+.popup:not(:last-child) .title { background: #808080; color: #d4d0c8; } /* only the top window is the active one */
+.popup p { display: flex; align-items: center; gap: 16px; margin: 20px 18px; text-align: left; }
+.popup .text { white-space: pre-line; }
+.popup .icon { flex: none; width: 42px; height: 38px; padding-top: 7px; background: #ffe600; clip-path: polygon(50% 0, 100% 100%, 0 100%); text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; }
+.popup button { color: #000; }
+.popup .x { min-width: 26px; height: 24px; padding: 0; font-size: 20px; line-height: 1; }
+.popup .ok { min-width: 96px; height: 44px; }
+.popup button:focus-visible { outline: 1px dotted #000; outline-offset: -6px; }
 /* Sticky notes. src/stickies.js sets --size and --tilt. */
 @font-face { font-family: "Gochi Hand"; src: url(../fonts/gochi-hand.woff2) format("woff2"); font-display: swap; }
 #stickies { position: fixed; inset: 0; isolation: isolate; pointer-events: none; }

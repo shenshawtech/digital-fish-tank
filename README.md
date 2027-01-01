@@ -13,7 +13,7 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Pick your fish:** open **Fish** and choose how many of each kind, up to 60 in all.
 - **Choose how they swim:** in **Fish**, set how far apart they keep and pick a pattern: Lazy Sunday, Zoomies, Synchronized swimming, Conga line, Follow the leader, Rush hour or Shark! Then add a few troublemakers: wild swimmers that dart and loop, and jumpers that leap out of the tank and splash back in, or misjudge it and bonk into the border.
 - **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
-- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button.
+- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button (you were warned).
 - **Leave a sticky note:** press **Add sticky** and write something. Drag it anywhere on the glass or the border, click it to change the words, and peel it off with the X. Only you see your notes: they stay in your browser.
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.

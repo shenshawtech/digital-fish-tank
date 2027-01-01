@@ -64,10 +64,11 @@
     },
     win95: {
       // A chime that says something has gone wrong, but not very.
-      popup(out, t) {
+      // Cut short when another window is right behind it.
+      popup(out, t, more) {
         for (const [f, at] of [[233, 0], [349, 0], [440, 0.03], [587, 0.06]]) {
-          tone(out, t + at, { f, len: 0.9, loud: 0.05, rise: 0.006, type: 'triangle' });
-          tone(out, t + at, { f: f * 2, len: 0.35, loud: 0.015, rise: 0.004 });
+          tone(out, t + at, { f, len: more ? 0.2 : 0.9, loud: more ? 0.03 : 0.05, rise: 0.006, type: 'triangle' });
+          tone(out, t + at, { f: f * 2, len: more ? 0.12 : 0.35, loud: more ? 0.01 : 0.015, rise: 0.004 });
         }
       },
     },
