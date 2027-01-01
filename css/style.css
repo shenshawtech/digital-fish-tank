@@ -30,12 +30,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #06303c; col
 @keyframes blink { 0%, 55% { opacity: 1; } 60%, 95% { opacity: .12; } 100% { opacity: 1; } }
 @keyframes swing { from { rotate: -5deg; } to { rotate: 5deg; } }
 @keyframes drip { 0% { scale: 0; } 45% { scale: 1; translate: 0 2px; opacity: 1; } 75%, 100% { scale: 1; translate: 0 70px; opacity: 0; } }
-.shaking #border, .shaking #tank, .shaking #old { animation: shake .16s linear infinite; }
+.shaking #border, .shaking #tank, .shaking #old, .shaking #stickies { animation: shake .16s linear infinite; }
 @keyframes shake { 25% { translate: 1.5px -1px; } 50% { translate: -1px 1.5px; } 75% { translate: -1.5px -1px; } }
 .old-school:not(.screen) #fixtures canvas { animation-play-state: paused; }
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes wobble { 0% { rotate: 4deg; } 22% { rotate: 31deg; } 40% { rotate: 18deg; } 63% { rotate: 58deg; } 80% { rotate: 44deg; } 100% { rotate: 76deg; } }
-@media (prefers-reduced-motion: reduce) { #fixtures canvas, .shaking #border, .shaking #tank, .shaking #old { animation: none; } .wobble { rotate: 30deg; } }
+@media (prefers-reduced-motion: reduce) { #fixtures canvas, .shaking #border, .shaking #tank, .shaking #old, .shaking #stickies { animation: none; } .wobble { rotate: 30deg; } }
 /* Places to click on a border, and the Windows 95 message. */
 #spots button { position: fixed; min-width: 0; padding: 0; border-radius: 8px; }
 #spots button:hover { background: rgb(255 255 255 / .1); }
@@ -48,6 +48,38 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #06303c; col
 #popup-close { min-width: 26px; height: 24px; padding: 0; font-size: 20px; line-height: 1; }
 #popup-ok { min-width: 96px; height: 44px; }
 #popup button:focus-visible { outline: 1px dotted #000; outline-offset: -6px; }
+/* Sticky notes. src/stickies.js sets --size and --tilt. */
+@font-face { font-family: "Gochi Hand"; src: url(../fonts/gochi-hand.woff2) format("woff2"); font-display: swap; }
+#stickies { position: fixed; inset: 0; isolation: isolate; pointer-events: none; }
+.sticky { position: absolute; width: var(--size); height: var(--size); padding: calc(var(--size) * .17) calc(var(--size) * .08) calc(var(--size) * .09); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; color: #2b2a33; transform: rotate(var(--tilt)); transition: filter 2.5s, scale .15s; }
+/* The paper, its lifted corner, and the shadow under that corner. */
+.sticky::before, .sticky::after { content: ""; position: absolute; z-index: -1; }
+.sticky::before { inset: auto 3% 4% 40%; height: 30%; box-shadow: 0 calc(var(--size) * .07) calc(var(--size) * .06) rgb(0 0 0 / .6); transform: rotate(5deg); }
+.sticky::after { inset: 0; border-radius: 2px 2px 42% 2px / 2px 2px 9% 2px; background: linear-gradient(135deg, transparent 76%, rgb(255 255 255 / .55) 90%, rgb(150 110 0 / .35)), linear-gradient(#f0d02f, #ffe45c 15%, #ffec7d); box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+.sticky.held { cursor: grabbing; scale: 1.06; }
+[data-light=dusk] .sticky { filter: brightness(.84) sepia(.2); }
+[data-light=night] .sticky { filter: brightness(.6) saturate(.8); }
+.sticky:focus-within { filter: none; transition-duration: .2s; }
+.sticky textarea { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden auto; scrollbar-width: none; background: none; color: inherit; font: 400 20px/1.12 "Gochi Hand", "Segoe Print", "Bradley Hand", cursive; text-align: center; pointer-events: none; }
+.sticky textarea:focus { pointer-events: auto; cursor: text; }
+.sticky textarea::placeholder { color: inherit; opacity: .6; }
+.sticky:has(textarea:focus-visible)::after { outline: 2px solid #ff8a24; outline-offset: 2px; }
+.sticky svg { display: none; }
+.peel { position: absolute; top: 3px; right: 3px; min-width: 26px; width: 26px; height: 26px; padding: 0; background: rgb(0 0 0 / .14); color: inherit; font-size: 20px; line-height: 1; opacity: 0; transition: opacity .2s; }
+.peel::before { content: ""; position: absolute; inset: -3px -3px -9px -9px; } /* big enough for a finger */
+.peel:hover { background: rgb(0 0 0 / .28); }
+.sticky:hover .peel, .sticky:focus-within .peel { opacity: 1; }
+@media (hover: none) { body:not(.idle) .peel { opacity: 1; } }
+.idle .sticky:not(:focus-within) { cursor: none; }
+.idle .sticky:not(:focus-within) .peel { opacity: 0; }
+/* In the old school view they are typed, in the same colors as the screen. */
+.old-school .sticky { color: #4cd2ff; transform: none; filter: none; }
+.old-school[data-light=dusk] .sticky { color: #ffc65a; }
+.old-school[data-light=night] .sticky { color: #84f79a; }
+.old-school .sticky::before { content: none; }
+.old-school .sticky::after { border-radius: 0; background: rgb(4 5 14 / .88); box-shadow: none; }
+.old-school .sticky textarea { font-family: Consolas, Menlo, "DejaVu Sans Mono", "Courier New", monospace; font-weight: 700; text-shadow: 0 0 8px; }
+.old-school .sticky svg { display: block; position: absolute; inset: 0; pointer-events: none; fill: currentColor; font: 700 13px Consolas, Menlo, "DejaVu Sans Mono", "Courier New", monospace; text-anchor: middle; dominant-baseline: central; filter: drop-shadow(0 0 3px); }
 #hint, #bar { position: fixed; left: 50%; translate: -50% 0; transition: opacity .8s; }
 #hint { margin: 0; bottom: max(calc(84px + env(safe-area-inset-bottom)), calc(var(--frame-bottom, 0px) + 14px)); text-shadow: 0 1px 8px rgb(0 20 30 / .9); pointer-events: none; white-space: nowrap; }
 [data-border=porthole] #hint, [data-border=washer] #hint { bottom: calc(var(--frame-bottom) + 64px); }
@@ -61,7 +93,7 @@ button[aria-pressed=true], #open-sound.lit { background: rgb(255 255 255 / .2); 
 #feed:hover { background: #ffa24d; }
 #sorry { position: fixed; inset: 0; margin: auto; width: min(90%, 420px); height: fit-content; text-align: center; }
 @media (max-width: 640px) { button { padding: 0 7px; font-size: 14px; } #bar { gap: 0; } }
-@media (max-width: 480px) { #full { display: none; } }
+@media (max-width: 480px) { #full, #add-sticky span { display: none; } #bar button { padding: 0 4px; font-size: 13px; } #add-sticky { text-transform: capitalize; } }
 
 /* --- the side panel --- */
 [hidden] { display: none !important; }

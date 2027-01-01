@@ -14,6 +14,7 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Choose how they swim:** in **Fish**, set how far apart they keep and pick a pattern: Lazy Sunday, Zoomies, Synchronized swimming, Conga line, Follow the leader, Rush hour or Shark! Then add a few troublemakers: wild swimmers that dart and loop, and jumpers that leap out of the tank and splash back in, or misjudge it and bonk into the border.
 - **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
 - **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button.
+- **Leave a sticky note:** press **Add sticky** and write something. Drag it anywhere on the glass or the border, click it to change the words, and peel it off with the X. Only you see your notes: they stay in your browser.
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
 - **Change the light:** day, dusk or night.
@@ -48,6 +49,7 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | `src/sound.js` | The sounds of the tank. To add one, describe it in the list at the top |
 | `src/bordersounds.js` | The sounds that come with a border |
 | `src/panels.js`, `src/photos.js` | The Fish, Tank and Sound panels, and photo credits |
+| `src/stickies.js` | The sticky notes. The one a first visit starts with is at the top |
 | `src/main.js` | Camera, lights, time of day, controls and the frame loop |
 
 To add a kind of fish, describe it in `src/species.js`. The top of that file explains every setting. A photo is optional: put it in `photos/` and add its credit to `src/photos.js`.
@@ -57,5 +59,7 @@ To add a kind of fish, describe it in `src/species.js`. The top of that file exp
 The code is under the [MIT license](LICENSE). The photos in `photos/` are not: each keeps its own license.
 
 The fish photos were shared by iNaturalist users under Creative Commons licenses. See [photos/CREDITS.md](photos/CREDITS.md); keep those credits if you reuse the photos.
+
+The handwriting on the sticky notes is Gochi Hand by Juan Pablo del Peral (SIL Open Font License, see `fonts/GOCHI-HAND-LICENSE.txt`).
 
 `vendor/three.global.js` is Three.js 0.188.0 (MIT license, see `vendor/THREE-LICENSE.txt`), bundled as a plain script so the page can be opened straight from disk.

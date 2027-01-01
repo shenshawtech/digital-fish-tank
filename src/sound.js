@@ -170,12 +170,29 @@
     },
     splash: {
       name: 'Splashes', level: 0.6, gain: 1.6, gap: 0.16, // at feeding time they all come up, so leave a little room
+      retro: {
+        play(out, t, { size = 0.5, pan = 0 } = {}) {
+          // The swish of water, then a few drops falling back in.
+          const len = 0.16 + size * 0.3;
+          burst(out, t, { f: rnd(1500, 2100) - size * 600, to: 480, len, loud: 0.05 + size * 0.12, rise: 0.025, pan });
+          blip(out, t + 0.02, { f: 340 - size * 160, len: 0.11, loud: 0.05 + size * 0.06, pan });
+          for (let i = 0, n = 2 + Math.round(size * 3); i < n; i++) blip(out, t + rnd(0.1, 0.2 + len), { f: rnd(650, 1500), len: rnd(0.03, 0.07), loud: rnd(0.01, 0.035), pan });
+        },
+      },
       play(out, t, { size = 0.5, pan = 0 } = {}) {
-        // The swish of water, then a few drops falling back in.
-        const len = 0.16 + size * 0.3;
-        burst(out, t, { f: rnd(1500, 2100) - size * 600, to: 480, len, loud: 0.05 + size * 0.12, rise: 0.025, pan });
-        blip(out, t + 0.02, { f: 340 - size * 160, len: 0.11, loud: 0.05 + size * 0.06, pan });
-        for (let i = 0, n = 2 + Math.round(size * 3); i < n; i++) blip(out, t + rnd(0.1, 0.2 + len), { f: rnd(650, 1500), len: rnd(0.03, 0.07), loud: rnd(0.01, 0.035), pan });
+        // Water is bright: a crisp sheet of it goes up,
+        const near = () => Tank.clamp(pan + rnd(-0.25, 0.25), -1, 1);
+        burst(out, t, { type: 'highpass', f: 2600, to: 3800, len: 0.2 + size * 0.3, loud: 0.022 + size * 0.04, rise: 0.008, pan });
+        burst(out, t, { f: 1500, to: 2300, q: 0.5, len: 0.14 + size * 0.22, loud: 0.03 + size * 0.05, rise: 0.012, pan });
+        // breaks into spray,
+        for (let i = 0, n = 10 + Math.round(size * 26); i < n; i++) {
+          const at = Math.random() ** 1.6 * (0.25 + size * 0.5);
+          burst(out, t + 0.02 + at, { f: rnd(2200, 6500), q: 2.5, len: rnd(0.012, 0.045), loud: rnd(0.02, 0.09) * (1 - at), rise: 0.002, pan: near() });
+        }
+        // the hole it left closes with a bloop,
+        blip(out, t + 0.06 + size * 0.05, { f: rnd(520, 640) - size * 180, len: 0.07 + size * 0.05, loud: 0.022 + size * 0.03, pan });
+        // and the drops come back down.
+        for (let i = 0, n = 4 + Math.round(size * 9); i < n; i++) blip(out, t + rnd(0.14, 0.4 + size * 0.6), { f: rnd(900, 2600), len: rnd(0.02, 0.05), loud: rnd(0.006, 0.028), pan: near() });
       },
     },
     bonk: {

@@ -76,7 +76,7 @@
     },
     bonk() {
       if (still.matches) return;
-      for (const id of ['border', classic && 'old']) if (id) document.getElementById(id).animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 3px' }, { translate: '0 -2px' }, { translate: '0 0' }], 320);
+      for (const id of ['border', 'stickies', classic && 'old']) if (id) document.getElementById(id).animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 3px' }, { translate: '0 -2px' }, { translate: '0 0' }], 320);
     },
   };
   let maxRatio = Math.min(window.devicePixelRatio || 1, 2), ratio = maxRatio;
@@ -133,6 +133,7 @@
 
   const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
   const panels = Tank.buildPanels({ life, decor });
+  const stickies = Tank.buildStickies({ layer: document.getElementById('stickies'), button: document.getElementById('add-sticky') });
   const setMode = (m) => {
     mode = m;
     document.body.dataset.light = m; // dims the border too
@@ -149,6 +150,7 @@
     document.body.classList.toggle('old-school', v);
     document.getElementById('classic').setAttribute('aria-pressed', v);
     Tank.sound.retro(v);
+    stickies.fit(); // typed words take a different space than handwriting
     panels.saved({ classic });
   };
   on('classic', () => setClassic(!classic));
