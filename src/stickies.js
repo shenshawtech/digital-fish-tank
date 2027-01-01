@@ -4,7 +4,7 @@
   const { clamp } = Tank;
   const KEY = 'digital-fish-tank-stickies', LONGEST = 140;
   // What a first visit starts with. x and y are the middle of the note, as a share of the window.
-  const STARTER = [{ text: 'Do not tap glass.\nGary is sensitive.', x: 0.14, y: 0.24, tilt: -4 }];
+  const STARTER = [{ text: 'Do not tap glass.\nGary is sensitive.', x: 0.14, y: 0.68, tilt: -4 }];
 
   // The old school view's box, typed in a square of 150 by 150. Its color comes from the style sheet.
   const row = (ch, n, from, step, at) => Array.from({ length: n }, (_, i) => `<text x="${at ?? from + i * step}" y="${at === undefined ? '' : from + i * step}">${ch}</text>`);
