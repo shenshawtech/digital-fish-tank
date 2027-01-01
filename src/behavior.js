@@ -297,6 +297,7 @@
       f.uniforms.uPaddle.value += dt * (3.2 + (1 - clamp(f.speed, 0, 1)) * 2.6);
       if (f.grow < 1) f.group.scale.setScalar(len * Tank.smooth(0, 1, (f.grow = Math.min(1, f.grow + dt * 1.4))) + 0.001);
       if (f.squash) { // nose first into something hard
+        const len = f.size * Tank.smooth(0, 1, f.grow);
         f.squash = f.squash < 0.02 ? 0 : f.squash * Math.exp(-dt * 5);
         f.group.scale.set(len * (1 - 0.35 * f.squash), len * (1 + 0.25 * f.squash), len * (1 + 0.25 * f.squash));
       }

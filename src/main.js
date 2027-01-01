@@ -74,9 +74,22 @@
       const middle = classic ? 4.75 : CAM.y - (CAM.z - z) * 0.009;
       return middle + (classic ? 5.4 : high) * (round ? Math.sqrt(Math.max(0, 1 - (x / (high * camera.aspect)) ** 2)) : 1);
     },
+    // From a place on the screen, in pixels, to one in the tank at depth z, and back again. Both views, as each draws it.
+    at(x, y, z, out) {
+      if (!classic) return toWorld({ clientX: x, clientY: y }, z, out);
+      const o = Tank.opening(), unit = o.h / (30 * Math.tan(Math.PI / 9));
+      return out.set(((x - o.x - o.w / 2) * (15 - z)) / (15 * unit), 4.75 - (y - o.y - o.h / 2) / unit, z);
+    },
+    see(p, out) {
+      const o = Tank.opening(), unit = o.h / (30 * Math.tan(Math.PI / 9));
+      if (classic) return out.set(o.x + o.w / 2 + (p.x * 15 * unit) / (15 - p.z), o.y + o.h / 2 - (p.y - 4.75) * unit, 0);
+      out.copy(p).project(camera);
+      return out.set(o.x + ((out.x + 1) * o.w) / 2, o.y + ((1 - out.y) * o.h) / 2, 0);
+    },
+    scale: (z) => Tank.opening().h / (2 * (CAM.z - z) * Math.tan((camera.fov * Math.PI) / 360)), // pixels to a tank unit
     bonk() {
       if (still.matches) return;
-      for (const id of ['border', 'stickies', classic && 'old']) if (id) document.getElementById(id).animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 3px' }, { translate: '0 -2px' }, { translate: '0 0' }], 320);
+      for (const id of ['border', 'playfield', 'stickies', classic && 'old']) if (id) document.getElementById(id).animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 3px' }, { translate: '0 -2px' }, { translate: '0 0' }], 320);
     },
   };
   let maxRatio = Math.min(window.devicePixelRatio || 1, 2), ratio = maxRatio;
@@ -108,7 +121,7 @@
   const hint = document.getElementById('hint'), bar = document.getElementById('bar');
   const spot = new THREE.Vector3();
   const feedAt = (x) => { life.feed(x); hint.classList.add('gone'); };
-  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0) { feedAt(toWorld(e, 0.4, spot).x); Tank.usage.did('Fed the fish'); } });
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0 && !pinball.tap(e)) { feedAt(toWorld(e, 0.4, spot).x); Tank.usage.did('Fed the fish'); } });
 
   let barTimer;
   const showBar = () => {
@@ -134,6 +147,7 @@
   const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
   const panels = Tank.buildPanels({ life, decor });
   const stickies = Tank.buildStickies({ layer: document.getElementById('stickies'), button: document.getElementById('add-sticky') });
+  const pinball = (Tank.pinball = Tank.buildPinball({ life, view, canvas: document.getElementById('playfield'), busy: panels.isOpen }));
   const setMode = (m) => {
     mode = m;
     document.body.dataset.light = m; // dims the border too
@@ -172,6 +186,7 @@
     U.uTime.value = time;
     view.pointer.still += dt;
     applyMode(1 - Math.exp(-dt * 0.9));
+    pinball.update(dt);
     life.update(dt, time, mode === 'night' ? 0.65 : 1);
     // Drift a little, and lean toward the pointer for depth.
     const drift = still.matches ? 0 : 1, k = 1 - Math.exp(-dt * 1.5);

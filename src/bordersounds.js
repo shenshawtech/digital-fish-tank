@@ -1,7 +1,7 @@
 // The sounds that come with a border. One switch in the Sound panel turns them all on or off.
 //   repeat   sounds that keep coming back: how often, in seconds, and how to play one
 //   start, follow   a sound that never stops, and what to change about it as things happen
-//   wash, feed, popup, channel   played when that happens (see src/antics.js)
+//   anything else   played when that happens (see src/antics.js and src/pinball.js)
 (() => {
   const { rnd, pick, tone, burst, blip, noise, filter } = Tank.synth;
   const notes = (out, t, list, how) => list.forEach(([f, at], i) => tone(out, t + at, { f, len: 0.12, loud: 0.03, rise: 0.004, type: 'square', ...how, ...(i === list.length - 1 && how.last) }));
@@ -90,6 +90,28 @@
         burst(out, t + 0.36, { f: 420, len: 0.07, loud: 0.15, rise: 0.003 });
         notes(out, t + 0.5, [[784, 0], [1175, 0.08]], { len: 0.09, last: { len: 0.4 } });
       },
+    },
+    // Silent until someone plays. Bells for the bumpers, clunks for everything else.
+    pinball: {
+      launch(out, t, power) {
+        burst(out, t, { f: 500, len: 0.06, loud: 0.25, rise: 0.002, q: 1.5, pan: 0.6 });
+        for (let i = 0; i < 4; i++) tone(out, t + 0.02 + i * 0.05, { f: 190 - i * 14, len: 0.05, loud: 0.05 / (i + 1), rise: 0.003, type: 'triangle', pan: 0.6 }); // the spring settles
+        burst(out, t + 0.04, { f: 500, to: 1800 + power * 1500, len: 0.5, loud: 0.06, rise: 0.08, q: 2, pan: 0.5 });
+      },
+      bumper(out, t, { i, pan }) {
+        burst(out, t, { f: 320, len: 0.05, loud: 0.2, rise: 0.002, q: 1.5, pan });
+        const f = [1568, 1175, 1319, 988, 1047][i];
+        for (const [times, loud, len] of [[1, 0.075, 0.9], [2.76, 0.025, 0.45], [5.4, 0.01, 0.2]]) tone(out, t + 0.01, { f: f * times, len, loud, rise: 0.002, pan }); // ding!
+      },
+      letter(out, t, i) { notes(out, t, [[[784, 988, 1175, 1568][i], 0], [[1175, 1319, 1568, 2093][i], 0.07]], { len: 0.1, loud: 0.025, last: { len: 0.25 } }); },
+      gary(out, t) { notes(out, t, [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27], [784, 0.4], [1047, 0.5]], { loud: 0.035, last: { len: 0.6 } }); },
+      flip(out, t, side) { burst(out, t, { f: 700, len: 0.035, loud: 0.2, rise: 0.002, q: 1.2, pan: side ? 0.3 : -0.3 }); tone(out, t, { f: 150, to: 90, len: 0.06, loud: 0.09, rise: 0.002, pan: side ? 0.3 : -0.3 }); },
+      bump(out, t) { blip(out, t, { f: 300, len: 0.1, loud: 0.06 }); blip(out, t + 0.09, { f: 420, len: 0.08, loud: 0.04 }); },
+      save(out, t) { notes(out, t, [[392, 0], [523, 0.07], [784, 0.14]], { loud: 0.025 }); },
+      nudge(out, t) { burst(out, t, { f: 180, len: 0.14, loud: 0.3, rise: 0.003, q: 0.8 }); },
+      tilt(out, t) { tone(out, t, { f: 196, to: 62, len: 1.1, loud: 0.06, type: 'sawtooth' }); },
+      drain(out, t) { notes(out, t, [[392, 0], [349, 0.16], [311, 0.32]], { len: 0.18, loud: 0.022, type: 'triangle', last: { to: 220, len: 0.6 } }); },
+      over(out, t) { notes(out, t, [[523, 0], [494, 0.18], [466, 0.36], [440, 0.54]], { len: 0.2, loud: 0.022, type: 'triangle', last: { to: 330, len: 0.9 } }); },
     },
     tv: {
       channel(out, t) {

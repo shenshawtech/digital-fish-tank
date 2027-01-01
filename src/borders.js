@@ -9,7 +9,8 @@
 //   frame             paints the whole frame itself, in place of the trim
 //   over              paints on top of the frame and glass
 //   parts             things that move: kinds are in Tank.PARTS, movements in css/style.css
-//   spots             places to click, and what they do (see Tank.act in src/main.js)
+//   spots             places to click, and what they do (see ACTS in src/antics.js). With "hold" it is told about
+//                     the press and the release; "quiet" ones stay out of the usage log
 //   marks, typed      how the old school view draws it: [rows, sides, corners], and words
 //   screen            the old school view keeps the real frame, because it looks good on a screen
 (() => {
@@ -33,6 +34,79 @@
   };
   const ring = (g, o, size, stops) => { // a round rim that catches the light from above
     g.strokeStyle = fade(g, 0, o.y0 - size, 0, o.y1 + size, stops); g.lineWidth = size * 2; o.edge(); g.stroke();
+  };
+
+  // --- pinball machine ---------------------------------------------------------------------
+  // The playfield, the plunger and the words on the display are in src/pinball.js.
+  Tank.pinParts = ({ w, h, x0, x1, y1 }) => ({
+    sign: wide(w, h) ? { x: 10, y: 10, w: w * 0.55 - 14, h: 84 } : { x: 10, y: 10, w: w - 20, h: 88 },
+    display: wide(w, h) ? { x: w * 0.55 + 6, y: 14, w: w * 0.45 - 20, h: 76 } : { x: 14, y: 108, w: w - 28, h: 62 },
+    plunger: { x: x1 - 30, y: y1 + 42 },
+    flippers: [{ x: x0 + 34, y: y1 + 32 }, { x: x1 - 96, y: y1 + 32 }],
+  });
+  const paintPinball = (g, o) => {
+    const { w, h, x0, x1, y0, y1, k } = o, p = Tank.pinParts(o), s = g.getTransform().a, CREAM = '#fff1c9', RED = '#c4141f';
+    // The cabinet: red with yellow bolts of lightning, and a steel rail either side of the glass.
+    g.fillStyle = fade(g, 0, 0, 0, h, [[0, '#d21c27'], [1, '#7d0a12']]); g.fillRect(0, 0, w, h);
+    for (const [edge, side] of [[0, x0], [w, x1]]) {
+      const a = Math.min(edge, side), room = Math.abs(side - edge) - 12, x = edge ? a + 12 : a;
+      g.fillStyle = '#ffc928';
+      for (let y = y0 + 20; y < y1 - 60; y += 150) {
+        g.beginPath();
+        for (const [u, v] of [[0.62, 0], [0.12, 62], [0.46, 62], [0.3, 118], [0.9, 46], [0.54, 46], [0.86, 0]]) g.lineTo(x + room * u, y + v);
+        g.closePath(); g.fill();
+      }
+      const rail = edge ? x1 : x0 - 12;
+      g.fillStyle = fade(g, rail, 0, rail + 12, 0, [[0, '#5b666c'], [0.3, '#fbfdfe'], [0.6, '#a9b4ba'], [1, '#49545a']]); g.fillRect(rail, y0 - 8, 12, y1 - y0 + 16);
+    }
+    // The lit glass on top.
+    g.fillStyle = '#14070a'; g.fillRect(0, 0, w, y0 - 4);
+    g.fillStyle = fade(g, 0, y0 - 9, 0, y0, [[0, '#fbfdfe'], [0.5, '#a9b4ba'], [1, '#49545a']]); g.fillRect(0, y0 - 9, w, 9);
+    const c = p.sign, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    g.save();
+    g.beginPath(); g.roundRect(c.x, c.y, c.w, c.h, 6); g.clip();
+    g.fillStyle = fade(g, 0, c.y, 0, c.y + c.h, [[0, '#0b3a7a'], [1, '#0fa3a8']]); g.fillRect(c.x, c.y, c.w, c.h);
+    g.fillStyle = 'rgb(255 214 92 / .3)';
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w); g.lineTo(cx + Math.cos(a + 0.17) * w, cy + Math.sin(a + 0.17) * w); g.fill(); }
+    const big = Math.min(52, c.w * 0.135), tx = cx + Math.min(44, c.w * 0.08);
+    g.save(); g.translate(tx, cy - 6); g.rotate(-0.03); g.lineJoin = 'round';
+    g.font = `${big}px ${LOUD}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const [color, size] of [['#3a0508', 13], [RED, 8]]) { g.strokeStyle = color; g.lineWidth = size; g.strokeText('TILTAPIA', 0, 0); }
+    text(g, 'TILTAPIA', 0, 0, big, { color: fade(g, 0, -big / 2, 0, big / 2, [[0, '#fffbe0'], [0.5, '#ffd84a'], [1, '#ff9a1f']]), font: LOUD, weight: 'normal' });
+    g.restore();
+    text(g, 'STARRING GARY (he did not agree to this)', tx, c.y + c.h - 11, 12, { color: '#fff', max: c.w * 0.72 });
+    // Gary, mid-flight and unhappy about it.
+    g.save(); g.translate(c.x + Math.min(66, c.w * 0.12), cy + 2); g.rotate(-0.3); g.scale(0.9, 0.9);
+    g.fillStyle = '#ff8a24'; g.strokeStyle = '#7a2c00'; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(-18, 0); g.lineTo(-44, -20); g.lineTo(-36, 0); g.lineTo(-44, 20); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-10, -18); g.lineTo(-2, -32); g.lineTo(12, -18); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(4, 0, 27, 21, 0, 0, TAU); g.fill(); g.stroke();
+    g.save(); g.translate(14, -6); disc(g, 9.5, '#7a2c00'); disc(g, 8, '#fff'); g.translate(1, 1); disc(g, 2.8, '#111'); g.restore();
+    g.fillStyle = '#4a1200'; g.beginPath(); g.ellipse(22, 9, 4, 5.5, 0, 0, TAU); g.fill();
+    g.restore();
+    g.restore();
+    box(g, c.x, c.y, c.w, c.h, 6, null, '#ffc928', 2.5);
+    const d = p.display;
+    box(g, d.x - 4, d.y - 4, d.w + 8, d.h + 8, 6, '#0a0302', '#8a949a', 2.5);
+    // The apron: flipper buttons, the plunger's slot, and the fine print.
+    g.fillStyle = fade(g, 0, y1, 0, h, [[0, '#3a3f4a'], [0.1, '#1a1d25'], [1, '#08090d']]); g.fillRect(0, y1, w, h - y1);
+    g.fillStyle = fade(g, 0, y1, 0, y1 + 7, [[0, '#fbfdfe'], [0.5, '#a9b4ba'], [1, '#49545a']]); g.fillRect(0, y1, w, 7);
+    p.flippers.forEach((b, i) => {
+      g.save(); g.translate(b.x, b.y); disc(g, 22, '#000'); disc(g, 20, round(g, 20, '#fff', '#a9b4ba', '#49545a')); disc(g, 15, round(g, 15, '#ffb3a6', RED, '#6b0505'));
+      g.fillStyle = CREAM; g.beginPath(); for (const [x, y] of [[-6, 0], [4, -6], [4, 6]]) g.lineTo(i ? -x : x, y); g.fill(); g.restore();
+    });
+    box(g, p.plunger.x - 17, y1 + 7, 34, Math.min(78, h - y1 - 9), 8, '#000', '#8a949a', 2);
+    text(g, 'NO FISH WERE CONSULTED', w / 2, y1 + 32, 17, { color: '#ffc928', font: LOUD, weight: 'normal', max: w - 300 });
+    const room = (w - 700 / k) / 2; // beside the row of buttons
+    if (room > 190) {
+      const card = (x, half, title, lines) => {
+        g.save(); g.translate(x, h - 37); g.rotate(-0.012); box(g, -half, -31, half * 2, 62, 2, CREAM, '#8b7a45', 1);
+        text(g, title, 0, -20, 13, { color: RED, font: LOUD, weight: 'normal' });
+        lines.forEach((l, i) => text(g, l, 0, -4 + i * 13, 11, { color: '#222', max: half * 2 - 10 })); g.restore();
+      };
+      card(room / 2, 88, 'INSTRUCTIONS', ['1. Pull plunger. 2. Flip fish.', '3. Apologize to fish.', 'Shaking machine upsets Gary.']);
+      card((w - room + p.plunger.x - 17) / 2, 70, '1 PLAY: 25\u00a2', ["Gary's share: 0\u00a2", 'Replay at 1,000,000', '(Gary is not worried)']);
+    }
   };
 
   // --- Windows 95 -----------------------------------------------------------------------
@@ -500,6 +574,21 @@
       fit: (w, h, bar) => ({ top: 104, left: w > 760 ? 62 : 34, right: w > 760 ? 62 : 34, bottom: bar + 62 }),
       parts: ({ w, y1 }) => [{ part: 'coin', x: w / 2, y: y1 + 36, r: 122, move: 'blink', time: 2.4 }],
       spots: ({ w, y1 }) => [{ x: w / 2, y: y1 + 36, w: 250, h: 38, label: 'Insert coin to feed the fish', act: 'feed', mark: 'INSERT COIN' }],
+    },
+    pinball: {
+      name: 'Pinball', frame: paintPinball, marks: ['=', '|', 'o'],
+      // The plunger has to stay clear of the buttons, even on a phone held sideways. (Under 0.4 is the small picture.)
+      fit: (w, h, bar, k) => ({ top: wide(w, h) ? 108 : 186, left: w > 760 ? 48 : 30, right: w > 760 ? 48 : 30, bottom: Math.max(bar, k > 0.4 ? 76 / k : 0) + (wide(w, h) ? 62 : 92) }),
+      spots: (o) => {
+        const { sign: s, plunger: p, flippers: [l, r] } = Tank.pinParts(o);
+        return [
+          { x: p.x, y: p.y + 6, w: 44, h: 76, label: 'Pull the plunger to launch a fish. Hold it for more power.', act: 'plunge', hold: true, mark: '[O]', high: 30 },
+          { ...l, w: 50, h: 50, label: 'Left flipper', act: 'flipLeft', hold: true, quiet: true, mark: '[<]', high: 30 },
+          { ...r, w: 50, h: 50, label: 'Right flipper', act: 'flipRight', hold: true, quiet: true, mark: '[>]', high: 30 },
+          { x: s.x + s.w / 2, y: s.y + s.h / 2, w: s.w, h: s.h, label: 'Nudge the machine', act: 'nudge', mark: '*TILTAPIA*', high: 54 },
+        ];
+      },
+      typed: (o) => Tank.pinball?.typed(o) || [],
     },
     porthole: {
       name: 'Submarine', shape: 'round', air: 44, frame: paintHull, marks: ['O'],

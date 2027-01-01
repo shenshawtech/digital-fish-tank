@@ -204,7 +204,7 @@
     const setBorders = (v) => { heard.borders = v; Tank.sound.borders(v); for (const [b, is] of edges) b.setAttribute('aria-pressed', is === v); };
     const edges = onOff('Border sounds', setBorders);
     tunes.push((fresh) => setBorders(fresh || heard.borders !== false));
-    $('page-sound').append(el('p', { className: 'note', textContent: 'Some borders make a noise of their own: steampunk, Windows 95, old TV, arcade, submarine, washer, microwave and duct tape.' }),
+    $('page-sound').append(el('p', { className: 'note', textContent: 'Some borders make a noise of their own: steampunk, Windows 95, old TV, arcade, pinball, submarine, washer, microwave and duct tape.' }),
       el('button', { className: 'reset', textContent: 'Put the sounds back', onclick: () => { tunes.forEach((f) => f(true)); keepSound(); } }));
     tunes.forEach((f) => f());
     if (heard.on !== undefined) setSound(heard.on);

@@ -108,10 +108,15 @@
       popupTiming: () => countdown(), // it was just changed
       channel() { nextChannel(); Tank.sound.act('channel'); Tank.turnDial('channel', ++turns * 30); },
       wash() { wash((Tank.washing + 1) % WASH.length); washed++; Tank.turnDial('wash', washed * 90); Tank.sound.act('wash', Tank.washing); },
-      changed() { clear(); from = null; wash(0); washed = 0; Tank.turnDial('wash', 0); Tank.sound.changeBorder(); }, // a different border
+      // The pinball machine. Its game is in src/pinball.js.
+      plunge: (down) => Tank.pinball.plunge(down),
+      flipLeft: (down) => Tank.pinball.hold(0, down),
+      flipRight: (down) => Tank.pinball.hold(1, down),
+      nudge: () => Tank.pinball.nudge(),
+      changed() { clear(); Tank.pinball.reset(); from = null; wash(0); washed = 0; Tank.turnDial('wash', 0); Tank.sound.changeBorder(); }, // a different border
     };
     let washed = 0;
-    Tank.act = (name) => ACTS[name]();
+    Tank.act = (name, how) => ACTS[name](how);
     wash(0);
   };
 })();

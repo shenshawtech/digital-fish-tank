@@ -10,7 +10,7 @@
   // The whole window and the opening in it, in units. "bar" is the height the row of buttons takes up.
   const measure = (id, W, H, k) => {
     const b = Tank.BORDERS[id], w = W / k, h = H / k, bar = Math.min(80, H * 0.12) / k;
-    const f = b.fit ? b.fit(w, h, bar) : { top: b.rim || 0, left: b.side || 0, right: b.side || 0, bottom: b.base || 0 };
+    const f = b.fit ? b.fit(w, h, bar, k) : { top: b.rim || 0, left: b.side || 0, right: b.side || 0, bottom: b.base || 0 };
     const px = (v) => Math.round(v * k);
     const [top, left, right, bottom] = [f.top, f.left, f.right, f.bottom].map(px);
     return { w, h, bar, k, px: { top, left, right, bottom }, x0: left / k, x1: (W - right) / k, y0: top / k, y1: (H - bottom) / k };
@@ -274,7 +274,17 @@
       e.title = s.label; e.setAttribute('aria-label', s.label);
       const w = Math.max(s.w * o.k, 40), h = Math.max(s.h * o.k, 40); // big enough for a finger
       e.style.cssText = `left:${s.x * o.k - w / 2}px;top:${s.y * o.k - h / 2}px;width:${w}px;height:${h}px`;
-      e.onclick = () => { Tank.act(s.act); Tank.usage.did(`Border button: ${Tank.BORDERS[kind].name}`); };
+      const log = () => { if (!s.quiet) Tank.usage.did(`Border button: ${Tank.BORDERS[kind].name}`); };
+      if (s.hold) { // pressed and let go, like a flipper
+        const press = () => { Tank.act(s.act, true); log(); }, letGo = () => Tank.act(s.act, false);
+        e.onpointerdown = (down) => {
+          if (down.button) return;
+          press();
+          const up = (u) => { if (u.pointerId !== down.pointerId) return; letGo(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+          addEventListener('pointerup', up); addEventListener('pointercancel', up);
+        };
+        e.onclick = (c) => { if (!c.detail) { press(); setTimeout(letGo, 160); } }; // from the keyboard
+      } else e.onclick = () => { Tank.act(s.act); log(); };
       spots.append(e);
     }
   };
@@ -299,9 +309,10 @@
     Tank.act('changed');
     window.dispatchEvent(new Event('resize')); // the water has a new size to fill
   };
+  Tank.borderLayout = () => measure(kind, window.innerWidth, window.innerHeight, scale());
   // What the old school view needs: the opening, and the words to type around it.
   Tank.typedBorder = () => {
-    const b = Tank.BORDERS[kind], o = measure(kind, window.innerWidth, window.innerHeight, scale());
+    const b = Tank.BORDERS[kind], o = Tank.borderLayout();
     return { b, o, words: [...(b.typed ? b.typed(o) : []), ...spotsOf(b, o).map((s) => ({ words: s.mark, x: s.x, y: s.y, h: s.high || 20 }))] };
   };
 

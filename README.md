@@ -13,7 +13,8 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Pick your fish:** open **Fish** and choose how many of each kind, up to 60 in all.
 - **Choose how they swim:** in **Fish**, set how far apart they keep and pick a pattern: Lazy Sunday, Zoomies, Synchronized swimming, Conga line, Follow the leader, Rush hour or Shark! Then add a few troublemakers: wild swimmers that dart and loop, and jumpers that leap out of the tank and splash back in, or misjudge it and bonk into the border.
 - **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
-- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button (you were warned). A slider under the borders sets how long those error windows stay.
+- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a pinball machine, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button (you were warned). A slider under the borders sets how long those error windows stay.
+- **Play pinball with the fish:** pick the **Pinball** border, hold the plunger at the lower right and let go. Flip with the left and right arrow keys, or click or tap either side of the water. Light up G-A-R-Y for a bonus, and nudge the machine with the up arrow or by clicking its sign, but not too often. Only a fish's pride gets hurt, and the tank goes quiet again when the game is over.
 - **Leave a sticky note:** press **Add sticky** and write something. Drag it anywhere on the glass or the border, click it to change the words, and peel it off with the X. Only you see your notes: they stay in your browser.
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
@@ -37,6 +38,7 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | `src/borders.js` | The borders. To add one, describe it in the list at the end |
 | `src/frame.js` | Fits the water inside the border, and paints and moves it |
 | `src/antics.js` | What the borders do when you click them |
+| `src/pinball.js` | The pinball border's game: bumpers, flippers, score and what the display says |
 | `src/water.js` | Backdrop, surface, light rays, rippling light, floating specks |
 | `src/scape.js` | Sand, pebbles, rocks, driftwood |
 | `src/plants.js` | The plants and how they sway |
