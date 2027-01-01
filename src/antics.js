@@ -23,20 +23,28 @@
     ['Tank Tip of the Day', 'Did you know? You can close a window by clicking OK. Good luck.'],
     ['Error', 'Too many errors. Click OK to see the errors.'],
   ];
+  const READ = 3; // seconds each window stays in front before it closes by itself: 20 windows take a minute
   const WASH = [0, 0.55, 1.5, 3.6]; // off, delicates, normal, spin: how fast the fish go round, in radians a second
 
   Tank.buildAntics = ({ feed, nextChannel, busy }) => {
     const $ = (id) => document.getElementById(id), body = document.body;
     const popups = $('popups');
-    let next = 0, timer, turns = 0, from = null;
+    let next = 0, timer, leaving, piling = false, turns = 0, from = null;
     const showing = () => body.dataset.border === 'win95' && !body.classList.contains('old-school');
-    const clear = () => { clearTimeout(timer); popups.replaceChildren(); };
+    const clear = () => { clearTimeout(timer); clearTimeout(leaving); piling = false; popups.replaceChildren(); };
     const focusTop = () => popups.lastElementChild?.querySelector('.ok').focus({ preventScroll: true });
-    const close = (win) => {
+    const close = (win, asked = true) => {
+      const held = asked || win.contains(document.activeElement); // one that leaves by itself won't interrupt what you're doing
       win.remove();
-      if (popups.childElementCount) return focusTop(); // on to the next one
-      from?.focus({ preventScroll: true });
+      countdown();
+      if (popups.childElementCount) { if (held) focusTop(); return; } // on to the next one
+      if (held) from?.focus({ preventScroll: true });
       from = null;
+    };
+    // Left alone, the pile clears itself from the front, so every message gets its turn. A click starts the wait again.
+    const countdown = () => {
+      clearTimeout(leaving);
+      if (!piling && popups.childElementCount) leaving = setTimeout(() => close(popups.lastElementChild, false), READ * 1000);
     };
     // Puts up one window, in the middle or at a spot of its own.
     const open = ([title, text], spot) => {
@@ -68,12 +76,13 @@
       clear();
       from ||= document.activeElement;
       const spots = cascade(MESSAGES.length), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      piling = true;
       const add = (i) => {
         const last = i === MESSAGES.length - 1;
         open(MESSAGES[i], spots[i]);
         focusTop();
         if (!calm || last) Tank.sound.act('popup', !last);
-        if (last) return;
+        if (last) { piling = false; countdown(); return; }
         if (calm) add(i + 1); else timer = setTimeout(add, i < 3 ? 260 - i * 60 : 85, i + 1); // slowly, then all at once
       };
       add(0);
@@ -83,7 +92,7 @@
       if (!showing() || popups.childElementCount || busy() || document.hidden) return;
       const win = open(MESSAGES[next++ % MESSAGES.length]);
       Tank.sound.act('popup');
-      timer = setTimeout(() => { if (win.isConnected) close(win); }, 20000);
+      timer = setTimeout(() => { if (win.isConnected) close(win, false); }, 20000);
     }, 100000);
 
     const wash = (setting) => {
