@@ -136,6 +136,7 @@ article:not(.on) output { color: #9cbcc2; }
 .slider input, .sound input { width: 100%; height: 44px; margin: 0; accent-color: #ff8a24; cursor: pointer; }
 .slider input:focus-visible, .sound input:focus-visible { outline: 2px solid #ffb35c; border-radius: 8px; }
 .slider { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 14px; margin-bottom: 14px; }
+#popup-timing { margin: 14px 0 0; }
 .slider small { grid-column: 2; display: flex; justify-content: space-between; margin-top: -8px; font-size: 13px; color: #c4dcdf; }
 #panel .about { min-height: 52px; padding-top: 10px; font-size: 14px; color: #c4dcdf; }
 #panel h3 { margin: 12px 0 0; font-size: 16px; }
@@ -160,6 +161,9 @@ details { margin-top: 16px; font-size: 14px; }
 summary { min-height: 44px; line-height: 44px; cursor: pointer; }
 details ul { margin: 0; padding-left: 18px; }
 details li { margin-bottom: 6px; overflow-wrap: anywhere; }
+.usage dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; margin: 4px 0 0; }
+.usage dt::first-letter { text-transform: uppercase; }
+.usage dd { margin: 0; font-variant-numeric: tabular-nums; }
 #panel a { color: #ffbe80; }
 @media (min-width: 900px) { .panel-open #bar, .panel-open #hint { left: calc(50% - 221px); } }
 /* On phones the panel takes the lower part of the screen, so you can watch the tank change. */

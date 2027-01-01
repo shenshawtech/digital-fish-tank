@@ -48,15 +48,15 @@
       picks.forEach(([k, b]) => b.setAttribute('aria-pressed', k === state.pattern));
       save();
     };
-    for (const [id, p] of Object.entries(Tank.PATTERNS)) picks.push([id, el('button', { textContent: p.name, onclick: () => setPattern(id) })]);
-    const spacing = el('input', { type: 'range', id: 'spacing', min: 0, max: 100, value: Math.round(state.spacing * 100), oninput: () => { state.spacing = spacing.value / 100; life.setSpacing(state.spacing); save(); } });
+    for (const [id, p] of Object.entries(Tank.PATTERNS)) picks.push([id, el('button', { textContent: p.name, onclick: () => { setPattern(id); Tank.usage.chose('Swim pattern', p.name); } })]);
+    const spacing = el('input', { type: 'range', id: 'spacing', min: 0, max: 100, value: Math.round(state.spacing * 100), oninput: () => { state.spacing = spacing.value / 100; life.setSpacing(state.spacing); save(); }, onchange: () => Tank.usage.did('Spacing slider') });
     life.setSpacing(state.spacing);
     const swimPage = [el('h2', { textContent: 'Swimming' }),
       el('label', { className: 'slider', htmlFor: 'spacing' }, el('span', { textContent: 'Spacing' }), spacing, el('small', { attrs: { 'aria-hidden': true } }, el('span', { textContent: 'Best friends' }), el('span', { textContent: 'Personal space' }))),
       el('div', { className: 'chips', attrs: { role: 'group', 'aria-label': 'Swim pattern' } }, ...picks.map(([, b]) => b)), about, el('h3', { textContent: 'Troublemakers' })];
     for (const [id, s] of styles) {
       const by = (n) => () => setSwim({ ...state.swim, [id]: swimmers[id] + n });
-      const out = el('output'), less = el('button', { textContent: '\u2212', attrs: { 'aria-label': `One ${s.one} fewer` }, onclick: by(-1) }), more = el('button', { textContent: '+', attrs: { 'aria-label': `One more ${s.one}` }, onclick: by(1) });
+      const out = el('output'), less = el('button', { textContent: '\u2212', attrs: { 'aria-label': `One ${s.one} fewer` }, onclick: by(-1) }), more = el('button', { textContent: '+', attrs: { 'aria-label': `One more ${s.one}` }, onclick: () => { by(1)(); Tank.usage.did(`Troublemakers: ${s.name}`); } });
       swimRows[id] = { out, less, more };
       swimPage.push(el('div', { className: 'row swim' }, el('span', { textContent: s.name }), el('div', { className: 'step' }, less, out, more)));
     }
@@ -84,7 +84,7 @@
     for (const [kind, s] of Object.entries(Tank.SPECIES)) {
       const p = Tank.PHOTOS[kind];
       const out = el('output'), less = el('button', { textContent: '\u2212', attrs: { 'aria-label': `Remove one ${s.name}` }, onclick: () => change(kind, -1) });
-      const more = el('button', { textContent: '+', attrs: { 'aria-label': `Add one ${s.name}` }, onclick: () => change(kind, 1) });
+      const more = el('button', { textContent: '+', attrs: { 'aria-label': `Add one ${s.name}` }, onclick: () => { change(kind, 1); Tank.usage.did(`Fish: ${s.name}`); } });
       const picture = el('img', { alt: s.name, loading: 'lazy', width: 320, height: 214 });
       if (p) picture.src = `photos/${kind}.jpg`;
       const card = el('article', {}, picture, el('h3', { textContent: s.name }), el('p', { textContent: s.latin }), el('div', { className: 'step' }, less, out, more));
@@ -95,6 +95,7 @@
       for (const k of Object.keys(Tank.SPECIES)) life.setCount(k, 0);
       for (const [k, n] of Object.entries(mix)) life.setCount(k, n);
       refresh();
+      Tank.usage.chose('Fish mix', name);
     } })));
     const link = (text, href) => el('a', { textContent: text, href, target: '_blank', rel: 'noopener' });
     const credits = el('details', {}, el('summary', { textContent: 'Photo credits' }), el('ul', {}, ...Object.entries(Tank.PHOTOS).map(([kind, p]) =>
@@ -109,7 +110,7 @@
     const choice = (key, options, label) => {
       const row = el('div', { className: 'chips', attrs: { role: 'group', 'aria-label': label } });
       for (const [value, name] of options) {
-        const b = el('button', { textContent: name, onclick: () => setDecor({ [key]: value }) });
+        const b = el('button', { textContent: name, onclick: () => { setDecor({ [key]: value }); Tank.usage.chose(label, name); } });
         syncs.push(() => b.setAttribute('aria-pressed', decor.now[key] === value));
         row.append(b);
       }
@@ -117,27 +118,44 @@
     };
     const amount = (key, name) => el('div', { className: 'row' }, el('span', { textContent: name }), choice(key, [[0, 'None'], [1, 'Some'], [2, 'Lots']], name));
     const toggle = (key, name) => {
-      const b = el('button', { textContent: name, onclick: () => setDecor({ [key]: !decor.now[key] }) });
+      const b = el('button', { textContent: name, onclick: () => { setDecor({ [key]: !decor.now[key] }); Tank.usage.chose(name, decor.now[key] ? 'On' : 'Off'); } });
       syncs.push(() => b.setAttribute('aria-pressed', !!decor.now[key]));
       return b;
     };
     const borders = el('div', { className: 'borders', attrs: { role: 'group', 'aria-label': 'Tank border' } });
     for (const [id, b] of Object.entries(Tank.BORDERS)) {
-      const pick = el('button', { onclick: () => setDecor({ border: id }) }, Tank.borderPreview(id), b.name);
+      const pick = el('button', { onclick: () => { setDecor({ border: id }); Tank.usage.chose('Border', b.name); } }, Tank.borderPreview(id), b.name);
       syncs.push(() => pick.setAttribute('aria-pressed', decor.now.border === id));
       borders.append(pick);
     }
-    section('Tank border', borders);
+    // How long the Windows 95 error windows stay. The far end of the slider leaves them until they are clicked.
+    const STAY = 11, wait = el('input', { type: 'range', id: 'popup-time', min: 1, max: STAY }), waitSays = el('span'), waitAll = el('span');
+    const setWait = (v) => {
+      state.popupSeconds = Tank.popupSeconds = Number.isInteger(v) && v >= 0 && v < STAY ? v : Tank.POPUP_SECONDS;
+      const s = Tank.popupSeconds, all = s * Tank.popupCount, min = Math.floor(all / 60);
+      wait.value = s || STAY;
+      waitSays.textContent = s ? `${s} second${s === 1 ? '' : 's'} each` : 'Until you click';
+      waitAll.textContent = s ? `all gone in ${[min && `${min} min`, all % 60 && `${all % 60} sec`].filter(Boolean).join(' ')}` : 'good luck';
+      wait.setAttribute('aria-valuetext', `${waitSays.textContent}, ${waitAll.textContent}`);
+      Tank.act('popupTiming');
+      save();
+    };
+    wait.oninput = () => setWait(wait.value % STAY);
+    wait.onchange = () => Tank.usage.did('Pop-up timing slider');
+    const waiting = el('label', { className: 'slider', id: 'popup-timing', htmlFor: 'popup-time' }, el('span', { textContent: 'Error windows' }), wait, el('small', { attrs: { 'aria-hidden': true } }, waitSays, waitAll));
+    syncs.push(() => { waiting.hidden = decor.now.border !== 'win95'; });
+    setWait(state.popupSeconds);
+    section('Tank border', borders, waiting);
     section('Plants', amount('tallGrass', 'Tall grass'), amount('greenStems', 'Green stems'), amount('redStems', 'Red stems'), amount('broadLeaves', 'Broad leaves'), amount('carpet', 'Grass carpet'));
 
     const swatches = el('div', { className: 'swatches', attrs: { role: 'group', 'aria-label': 'Glass color' } });
     for (const [name, color] of [...Object.entries(Tank.GLASS_COLORS), ['mixed', 'conic-gradient(#c8142c, #e88a0c, #0c9048, #0fa8b8, #1238c8, #7424c0, #c8142c)']]) {
-      const b = el('button', { title: name[0].toUpperCase() + name.slice(1), attrs: { 'aria-label': `${name} glass` }, onclick: () => setDecor({ glass: name }) });
+      const b = el('button', { title: name[0].toUpperCase() + name.slice(1), attrs: { 'aria-label': `${name} glass` }, onclick: () => { setDecor({ glass: name }); Tank.usage.chose('Glass color', name); } });
       b.style.background = color;
       syncs.push(() => b.setAttribute('aria-pressed', decor.now.glass === name));
       swatches.append(b);
     }
-    const own = el('input', { type: 'color', id: 'own-glass', value: '#1238c8', onchange: () => setDecor({ glass: own.value }) });
+    const own = el('input', { type: 'color', id: 'own-glass', value: '#1238c8', onchange: () => { setDecor({ glass: own.value }); Tank.usage.chose('Glass color', 'their own'); } });
     const glass = el('div', { id: 'glass-colors' }, el('p', { textContent: 'Glass color' }), swatches, el('label', {}, own, 'Your own color'));
     syncs.push(() => {
       glass.hidden = decor.now.rocks !== 'glass';
@@ -147,7 +165,8 @@
     section('Trees and wood', el('div', { className: 'chips' }, toggle('driftwood', 'Driftwood'), toggle('bonsai', 'Bonsai tree')));
     section('Ornaments', el('div', { className: 'chips' }, toggle('castle', 'Castle'), toggle('chest', 'Treasure chest'), toggle('urns', 'Clay urns'), toggle('bubbles', 'Bubbles')));
     section('Floor', choice('floor', [['sand', 'Sand'], ['white', 'White sand'], ['black', 'Black sand'], ['gravel', 'Gravel']], 'Floor'));
-    page.append(el('button', { className: 'reset', textContent: 'Put everything back', onclick: () => setDecor({ ...Tank.DECOR_DEFAULTS }) }));
+    page.append(el('button', { className: 'reset', textContent: 'Put everything back', onclick: () => { setDecor({ ...Tank.DECOR_DEFAULTS }); setWait(Tank.POPUP_SECONDS); } }));
+    page.append(Tank.usage.log);
     syncs.forEach((f) => f());
     refresh();
 
@@ -161,7 +180,7 @@
     };
     const keepSound = () => { state.sound = heard; save(); };
     const onOff = (title, set) => {
-      const pair = [[true, 'On'], [false, 'Off']].map(([v, name]) => [el('button', { textContent: name, onclick: () => { set(v); keepSound(); } }), v]);
+      const pair = [[true, 'On'], [false, 'Off']].map(([v, name]) => [el('button', { textContent: name, onclick: () => { set(v); keepSound(); Tank.usage.chose(title, name); } }), v]);
       $('page-sound').append(el('div', { className: 'row' }, el('h2', { textContent: title }), el('div', { className: 'chips', attrs: { role: 'group', 'aria-label': title } }, ...pair.map(([b]) => b))));
       return pair;
     };
@@ -171,11 +190,11 @@
       const setLevel = (v) => { heard.levels[id] = v; Tank.sound.level(id, v / 100); slider.value = v; out.textContent = v ? `${v}%` : 'Off'; };
       // Reaching for a slider means you want to hear it.
       slider.oninput = () => { setLevel(+slider.value); if (!heard.on) setSound(true); };
-      slider.onchange = () => { keepSound(); if (!s.start && (!s.often || (s.only && !s.only()))) Tank.sound.play(id); }; // let them hear one
+      slider.onchange = () => { keepSound(); Tank.usage.did(`Sound slider: ${s.name}`); if (!s.start && (!s.often || (s.only && !s.only()))) Tank.sound.play(id); }; // let them hear one
       const row = el('div', { className: 'sound' }, el('label', { textContent: s.name, htmlFor: slider.id }), slider, out);
       let setAmount = () => {};
       if (s.amounts) {
-        const picks = s.amounts.map((name, i) => el('button', { textContent: name, onclick: () => { setAmount(i); keepSound(); } }));
+        const picks = s.amounts.map((name, i) => el('button', { textContent: name, onclick: () => { setAmount(i); keepSound(); Tank.usage.chose(`${s.name} amount`, name); } }));
         setAmount = (n) => { heard.amounts[id] = n; Tank.sound.amount(id, n); picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); };
         row.append(el('div', { className: 'chips', attrs: { role: 'group', 'aria-label': `${s.name}: how many` } }, ...picks));
       }
@@ -204,7 +223,7 @@
         $(`page-${k}`).hidden = name !== k;
         $(`tab-${k}`).setAttribute('aria-selected', name === k);
       }
-      if (name === 'sound' && heard.on === undefined) { setSound(true); keepSound(); } // the first visit starts it
+      if (name === 'sound' && heard.on === undefined) { setSound(true); keepSound(); Tank.usage.chose('Sound', 'On'); } // the first visit starts it
       if (!name && from) openers[from].focus({ preventScroll: true });
     };
     for (const k of names) {

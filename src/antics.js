@@ -23,7 +23,9 @@
     ['Tank Tip of the Day', 'Did you know? You can close a window by clicking OK. Good luck.'],
     ['Error', 'Too many errors. Click OK to see the errors.'],
   ];
-  const READ = 3; // seconds each window stays in front before it closes by itself: 20 windows take a minute
+  Tank.POPUP_SECONDS = 3; // how long each window stays in front before it closes by itself: 20 windows take a minute
+  Tank.popupSeconds = Tank.POPUP_SECONDS; // what the visitor picked in the Tank panel; 0 means until they click
+  Tank.popupCount = MESSAGES.length;
   const WASH = [0, 0.55, 1.5, 3.6]; // off, delicates, normal, spin: how fast the fish go round, in radians a second
 
   Tank.buildAntics = ({ feed, nextChannel, busy }) => {
@@ -44,7 +46,7 @@
     // Left alone, the pile clears itself from the front, so every message gets its turn. A click starts the wait again.
     const countdown = () => {
       clearTimeout(leaving);
-      if (!piling && popups.childElementCount) leaving = setTimeout(() => close(popups.lastElementChild, false), READ * 1000);
+      if (Tank.popupSeconds && !piling && popups.childElementCount) leaving = setTimeout(() => close(popups.lastElementChild, false), Tank.popupSeconds * 1000);
     };
     // Puts up one window, in the middle or at a spot of its own.
     const open = ([title, text], spot) => {
@@ -92,7 +94,7 @@
       if (!showing() || popups.childElementCount || busy() || document.hidden) return;
       const win = open(MESSAGES[next++ % MESSAGES.length]);
       Tank.sound.act('popup');
-      timer = setTimeout(() => { if (win.isConnected) close(win, false); }, 20000);
+      timer = setTimeout(() => { if (win.isConnected && Tank.popupSeconds) close(win, false); }, 20000);
     }, 100000);
 
     const wash = (setting) => {
@@ -103,6 +105,7 @@
     const ACTS = {
       feed() { feed(); Tank.sound.act('feed'); },
       popup: spam,
+      popupTiming: () => countdown(), // it was just changed
       channel() { nextChannel(); Tank.sound.act('channel'); Tank.turnDial('channel', ++turns * 30); },
       wash() { wash((Tank.washing + 1) % WASH.length); washed++; Tank.turnDial('wash', washed * 90); Tank.sound.act('wash', Tank.washing); },
       changed() { clear(); from = null; wash(0); washed = 0; Tank.turnDial('wash', 0); Tank.sound.changeBorder(); }, // a different border

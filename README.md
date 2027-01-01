@@ -13,7 +13,7 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Pick your fish:** open **Fish** and choose how many of each kind, up to 60 in all.
 - **Choose how they swim:** in **Fish**, set how far apart they keep and pick a pattern: Lazy Sunday, Zoomies, Synchronized swimming, Conga line, Follow the leader, Rush hour or Shark! Then add a few troublemakers: wild swimmers that dart and loop, and jumpers that leap out of the tank and splash back in, or misjudge it and bonk into the border.
 - **Set up the tank:** open **Tank** for plants, rocks (including glass ones in any color), driftwood, a bonsai tree, ornaments and the floor.
-- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button (you were warned).
+- **Pick a border:** at the top of **Tank**, from black acrylic, wood or silver to steampunk, an old TV, an arcade cabinet, a submarine, a washing machine and more. Many have something to click: try the TV's channel knob, the washer's dial or the Windows 95 close button (you were warned). A slider under the borders sets how long those error windows stay.
 - **Leave a sticky note:** press **Add sticky** and write something. Drag it anywhere on the glass or the border, click it to change the words, and peel it off with the X. Only you see your notes: they stay in your browser.
 - **Feed the fish:** click or tap the water where you want the food to land.
 - **Say hello:** hold the pointer still over the water and the curious ones come to look.
@@ -21,6 +21,8 @@ A relaxing 3D fish tank for your browser. Choose from 25 common aquarium fish an
 - **Go old school:** see the same tank drawn in glowing punctuation marks. Day, dusk and night become blue, amber and green screens, and the sounds turn into an old game console's.
 - **Turn on sound:** open **Sound** and mix the pump hum, bubbles, trickling water, splashes, bonks, feeding, gravel, night crickets and rain. Several borders have sounds of their own, with one switch for all of them.
 - **Full screen:** the controls fade away when you stop moving the pointer.
+
+- **See what you use most:** open **Tank** and scroll to **Usage log** at the end. It counts the borders, fish, sounds and other things you pick. The log stays in your browser.
 
 Your choices are remembered in your browser.
 
@@ -31,6 +33,7 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | File | What it does |
 | --- | --- |
 | `src/util.js` | Shared helpers, the shape of the sand, and the shader patch that puts every material "underwater" |
+| `src/usage.js` | The usage log and the anonymous visitor counts |
 | `src/borders.js` | The borders. To add one, describe it in the list at the end |
 | `src/frame.js` | Fits the water inside the border, and paints and moves it |
 | `src/antics.js` | What the borders do when you click them |
@@ -53,6 +56,12 @@ Everything is made in code with [Three.js](https://threejs.org): no 3D models or
 | `src/main.js` | Camera, lights, time of day, controls and the frame loop |
 
 To add a kind of fish, describe it in `src/species.js`. The top of that file explains every setting. A photo is optional: put it in `photos/` and add its credit to `src/photos.js`.
+
+## Anonymous visitor counts
+
+To see which borders, fish and sounds people enjoy, the public site can count what gets picked, using [GoatCounter](https://www.goatcounter.com). It counts choices, not people: it sets no cookies, and nothing you write on a sticky note is ever sent. GoatCounter also tallies visitors' browsers, countries and languages, and [doesn't store IP addresses](https://www.goatcounter.com/help/privacy).
+
+This is separate from the usage log, which never leaves your browser. Downloaded copies and copies on other sites send nothing. The setting is at the top of `src/usage.js`, and counting is off while it is empty.
 
 ## License and credits
 

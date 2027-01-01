@@ -103,6 +103,7 @@
       const n = stick({ text: '', x: 0.45 + by(0.2), y: 0.4 + by(0.2), tilt: Math.round(by(12)) });
       stack(); place(n); fitWords(n); save();
       n.words.focus({ preventScroll: true });
+      Tank.usage.did('Sticky added');
     });
 
     read().forEach(stick);

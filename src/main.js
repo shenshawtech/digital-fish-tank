@@ -108,7 +108,7 @@
   const hint = document.getElementById('hint'), bar = document.getElementById('bar');
   const spot = new THREE.Vector3();
   const feedAt = (x) => { life.feed(x); hint.classList.add('gone'); };
-  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0) feedAt(toWorld(e, 0.4, spot).x); });
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0) { feedAt(toWorld(e, 0.4, spot).x); Tank.usage.did('Fed the fish'); } });
 
   let barTimer;
   const showBar = () => {
@@ -141,8 +141,8 @@
     panels.saved({ mode });
   };
   const feedSomewhere = () => feedAt((Math.random() - 0.5) * view.halfWidth(0));
-  on('feed', feedSomewhere);
-  on('light', () => setMode({ day: 'dusk', dusk: 'night', night: 'day' }[mode]));
+  on('feed', () => { feedSomewhere(); Tank.usage.did('Fed the fish'); });
+  on('light', () => { setMode({ day: 'dusk', dusk: 'night', night: 'day' }[mode]); Tank.usage.chose('Light', mode); });
   setMode(MODES[panels.state.mode] ? panels.state.mode : 'day');
   applyMode(1);
   const setClassic = (v) => {
@@ -153,7 +153,7 @@
     stickies.fit(); // typed words take a different space than handwriting
     panels.saved({ classic });
   };
-  on('classic', () => setClassic(!classic));
+  on('classic', () => { setClassic(!classic); Tank.usage.chose('Old school', classic ? 'On' : 'Off'); });
   setClassic(panels.state.classic === true);
   // The channel knob on the old TV goes through day, dusk, night and old school.
   Tank.buildAntics({ feed: feedSomewhere, busy: panels.isOpen, nextChannel() {
@@ -161,7 +161,7 @@
   } });
   const full = document.getElementById('full');
   if (!document.fullscreenEnabled) full.hidden = true;
-  on('full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}));
+  on('full', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => Tank.usage.did('Full screen'))).catch(() => {}));
 
   showBar();
 

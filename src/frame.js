@@ -274,7 +274,7 @@
       e.title = s.label; e.setAttribute('aria-label', s.label);
       const w = Math.max(s.w * o.k, 40), h = Math.max(s.h * o.k, 40); // big enough for a finger
       e.style.cssText = `left:${s.x * o.k - w / 2}px;top:${s.y * o.k - h / 2}px;width:${w}px;height:${h}px`;
-      e.onclick = () => Tank.act(s.act);
+      e.onclick = () => { Tank.act(s.act); Tank.usage.did(`Border button: ${Tank.BORDERS[kind].name}`); };
       spots.append(e);
     }
   };
